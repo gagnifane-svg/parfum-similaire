@@ -1,0 +1,34 @@
+{
+  "name": "parfum-similaire-next",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site Parfum Similaire (Next.js App Router) connecté à Shopify via la Storefront API.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:shopify": "tsx --conditions=react-server scripts/test-shopify.ts"
+  },
+  "dependencies": {
+    "@shopify/storefront-api-client": "^1.0.10",
+    "lucide-react": "^0.564.0",
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.2.0",
+    "tsx": "^4.22.4",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

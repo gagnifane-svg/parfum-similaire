@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquid Glass — Kit de thème · Label Ethyl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* — Fond & matière (le verre a besoin de couleur derrière lui pour exister) — */
+    --bg-base: #FFFBFD;   /* blanc qui tire très légèrement vers le rose */
+    --blob-rose1:#F6B9CE;
+    --blob-rose2:#FBD3E0;
+    --blob-cream:#FDEFF4;
+    --blob-rose3:#F2C4D8;
+
+    /* — Tokens « Liquid Glass » (pilotés par les sliders) — */
+    --glass-tint: 55%;          /* plus opaque qu'en sombre, pour exister sur blanc */
+    --glass-blur: 14px;         /* flou du backdrop */
+    --glass-radius: 26px;
+    --glass-border: color-mix(in srgb, white 75%, transparent);
+    --glass-fill: color-mix(in srgb, white var(--glass-tint), transparent);
+
+    /* — Texte & accent — */
+    --ink:        #3A2230;   /* prune foncé chaud → lisible sur fond clair */
+    --ink-soft:   color-mix(in srgb, var(--ink) 55%, transparent);
+    --accent:     #C76B86;   /* rose plus profond pour contraster sur blanc */
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+    --accent-ink: #FFFFFF;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--bg-base);
+    line-height:1.55;
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ——— Décor : blobs de couleur animés, c'est eux que le verre va flouter/réfracter ——— */
+  .backdrop{ position:fixed; inset:0; z-index:0; overflow:hidden; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(85px); opacity:.5; }
+  .blob.a{ width:46vw; height:46vw; background:var(--blob-rose1); top:-8vw; left:-6vw; animation:drift1 24s ease-in-out infinite; }
+  .blob.b{ width:40vw; height:40vw; background:var(--blob-rose2);  top:30vh; right:-10vw; animation:drift2 30s ease-in-out infinite; }
+  .blob.c{ width:50vw; height:50vw; background:var(--blob-cream);  bottom:-14vw; left:18vw; animation:drift3 28s ease-in-out infinite; }
+  .blob.d{ width:30vw; height:30vw; background:var(--blob-rose3);  top:12vh; left:40vw; animation:drift1 34s ease-in-out infinite reverse; }
+  @keyframes drift1{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(6vw,8vh) scale(1.12);} }
+  @keyframes drift2{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(-7vw,-5vh) scale(1.08);} }
+  @keyframes drift3{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(4vw,-7vh) scale(1.15);} }
+
+  .wrap{ position:relative; z-index:2; max-width:1080px; margin:0 auto; padding:0 22px 90px; }
+
+  /* ============================================================
+     LA CLASSE DE BASE — glassmorphism cross-browser
+     ============================================================ */
+  .glass{
+    background:var(--glass-fill);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+    border:1px solid var(--glass-border);
+    border-radius:var(--glass-radius);
+    box-shadow:
+      0 10px 40px rgba(150, 80, 110, .14),
+      inset 0 1px 0 rgba(255,255,255,.85),   /* liseré lumineux haut */
+      inset 0 -1px 0 rgba(170,110,140,.08);
+    position:relative;
+    isolation:isolate;
+  }
+  /* reflet spéculaire diagonal — le détail qui fait « verre » et pas « carte floue » */
+  .glass::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+    background:linear-gradient(135deg, color-mix(in srgb,white 30%,transparent) 0%, transparent 38%, transparent 62%, color-mix(in srgb,white 10%,transparent) 100%);
+    opacity:.5;
+  }
+  /* variante « réfraction » : enrichissement progressif, Chrome/Edge uniquement */
+  @supports (backdrop-filter:url(#x)){
+    .glass--refract{
+      -webkit-backdrop-filter:blur(calc(var(--glass-blur) * .4)) saturate(180%) url(#liquid-refraction);
+      backdrop-filter:blur(calc(var(--glass-blur) * .4)) saturate(180%) url(#liquid-refraction);
+    }
+  }
+
+  /* ——— En-tête de page ——— */
+  header.hero{ padding:64px 0 40px; text-align:center; }
+  .eyebrow{ font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); margin-bottom:18px; }
+  h1{ font-family:'Fraunces',serif; font-weight:500; font-size:clamp(34px,6vw,62px); line-height:1.04; letter-spacing:-.02em; }
+  h1 em{ font-style:italic; color:var(--accent); }
+  .lede{ max-width:540px; margin:20px auto 0; color:var(--ink-soft); font-size:16px; }
+
+  /* ——— Barre de nav en verre (sticky, comme une vraie toolbar Liquid Glass) ——— */
+  .glass-nav{ position:sticky; top:14px; z-index:5; display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px 12px 22px; border-radius:999px; margin:0 auto 56px; max-width:760px; }
+  .glass-nav .brand{ font-family:'Fraunces',serif; font-size:19px; letter-spacing:.01em; }
+  .glass-nav nav{ display:flex; gap:6px; }
+  .glass-nav nav a{ color:var(--ink-soft); text-decoration:none; font-size:13px; font-weight:500; padding:8px 14px; border-radius:999px; transition:.25s; }
+  .glass-nav nav a:hover{ color:var(--ink); background:color-mix(in srgb,white 14%,transparent); }
+
+  /* ——— Section ——— */
+  section{ margin-bottom:64px; }
+  .sec-label{ font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:18px; display:flex; align-items:center; gap:12px; }
+  .sec-label::after{ content:""; flex:1; height:1px; background:color-mix(in srgb,white 14%,transparent); }
+
+  /* ——— Carte produit (l'exemple e-commerce) ——— */
+  .product{ display:grid; grid-template-columns:1.1fr 1fr; gap:0; overflow:hidden; padding:0; }
+  .product .visual{ aspect-ratio:1/1.1; display:grid; place-items:center; position:relative;
+    background:radial-gradient(circle at 40% 35%, color-mix(in srgb,white 18%,transparent), transparent 60%); }
+  .flacon{ width:120px; height:170px; }
+  .product .meta{ padding:34px 32px; display:flex; flex-direction:column; }
+  .product .cat{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); }
+  .product h3{ font-family:'Fraunces',serif; font-weight:500; font-size:27px; margin:10px 0 4px; line-height:1.1; }
+  .product .insp{ color:var(--ink-soft); font-size:13px; }
+  .product .notes{ display:flex; flex-wrap:wrap; gap:7px; margin:20px 0 24px; }
+  /* IMPORTANT : le texte vit sur une pastille SOLIDE, jamais directement sur le verre */
+  .chip{ font-size:12px; padding:5px 11px; border-radius:999px; background:color-mix(in srgb,white 50%,transparent);
+    border:1px solid color-mix(in srgb,var(--ink) 14%,transparent); color:var(--ink); }
+  .price-row{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; }
+  .price{ font-family:'Fraunces',serif; font-size:26px; }
+  .price small{ font-family:'Inter'; font-size:13px; color:var(--ink-soft); font-weight:400; }
+
+  /* ——— Boutons en verre ——— */
+  .btn{ font-family:'Inter'; font-weight:600; font-size:14px; padding:12px 22px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--glass-border); color:var(--ink); transition:.22s; display:inline-flex; align-items:center; gap:8px;
+    background:var(--glass-fill); -webkit-backdrop-filter:blur(8px) saturate(160%); backdrop-filter:blur(8px) saturate(160%); }
+  .btn:hover{ transform:translateY(-1px); box-shadow:0 8px 22px rgba(150,80,110,.18); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .btn--gold{ background:var(--accent); border-color:transparent; color:var(--accent-ink); }
+  .btn--gold:hover{ filter:brightness(1.06); }
+
+  /* ——— Panneau de contrôle (clin d'œil au curseur d'opacité de macOS 27) ——— */
+  .controls{ padding:26px 30px; display:grid; gap:20px; }
+  .controls .row{ display:grid; grid-template-columns:150px 1fr 52px; align-items:center; gap:16px; }
+  .controls label{ font-size:13px; color:var(--ink-soft); }
+  .controls output{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent); text-align:right; }
+  input[type=range]{ -webkit-appearance:none; appearance:none; height:5px; border-radius:999px;
+    background:color-mix(in srgb,white 20%,transparent); outline:none; }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+    background:var(--accent); cursor:pointer; box-shadow:0 2px 8px rgba(150,80,110,.25); border:2px solid var(--ink); }
+  input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--ink); }
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; }
+  .switch{ position:relative; width:46px; height:26px; border-radius:999px; background:color-mix(in srgb,white 16%,transparent);
+    border:1px solid var(--glass-border); cursor:pointer; transition:.25s; }
+  .switch::after{ content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--ink); transition:.25s; }
+  .switch.on{ background:var(--accent-soft); }
+  .switch.on::after{ transform:translateX(20px); background:var(--accent); }
+  .hint{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+
+  /* ——— Bloc de code ——— */
+  .code-card{ padding:0; overflow:hidden; }
+  .tabs{ display:flex; gap:2px; padding:10px 12px 0; flex-wrap:wrap; border-bottom:1px solid color-mix(in srgb,white 10%,transparent); }
+  .tab{ font-size:12.5px; font-weight:500; padding:9px 15px; border-radius:10px 10px 0 0; cursor:pointer; color:var(--ink-soft); background:transparent; border:none; font-family:'Inter'; }
+  .tab.active{ color:var(--ink); background:color-mix(in srgb,white 9%,transparent); }
+  .code-body{ position:relative; }
+  pre{ margin:0; padding:22px 24px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.65; color:var(--ink); }
+  pre .c{ color:#8a7d95; } pre .k{ color:var(--accent); } pre .s{ color:#3f8f5f; }
+  .copy{ position:absolute; top:12px; right:12px; font-size:11px; padding:6px 12px; border-radius:8px; cursor:pointer;
+    background:color-mix(in srgb,white 12%,transparent); border:1px solid var(--glass-border); color:var(--ink); font-family:'Inter'; }
+  .copy:hover{ background:color-mix(in srgb,white 18%,transparent); }
+  .pane{ display:none; } .pane.active{ display:block; }
+
+  .note{ font-size:13px; color:var(--ink-soft); padding:16px 20px; border-radius:16px;
+    background:color-mix(in srgb,var(--accent) 8%,transparent); border:1px solid var(--accent-soft); margin-top:18px; }
+  .note b{ color:var(--accent); font-weight:600; }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:12.5px; padding-top:20px; }
+
+  @media (max-width:680px){
+    .product{ grid-template-columns:1fr; }
+    .glass-nav nav{ display:none; }
+    .controls .row{ grid-template-columns:1fr 50px; }
+    .controls .row label{ grid-column:1/-1; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .blob{ animation:none !important; }
+    html{ scroll-behavior:auto; }
+    .btn:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Filtre SVG de réfraction (invisible) — appliqué via backdrop-filter sur .glass--refract -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="liquid-refraction" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.009 0.009" numOctaves="2" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2.5" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="36" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="backdrop">
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="blob c"></div><div class="blob d"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- NAV -->
+  <div class="glass-nav glass">
+    <span class="brand">Label Ethyl</span>
+    <nav>
+      <a href="#">Parfums</a><a href="#">Similaires</a><a href="#">DIY</a><a href="#">Compte</a>
+    </nav>
+    <button class="btn btn--gold" style="padding:9px 18px;">Panier · 2</button>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <p class="eyebrow">Kit de thème · iOS 26 / 27</p>
+    <h1>Liquid&nbsp;Glass,<br>version <em>web</em>.</h1>
+    <p class="lede">Le matériau translucide d'Apple, traduit en CSS pour ton e-commerce. Base cross-browser, réfraction SVG en bonus, et un curseur d'opacité — comme celui que macOS&nbsp;27 vient d'introduire.</p>
+  </header>
+
+  <!-- DEMO PRODUIT -->
+  <section>
+    <p class="sec-label">Exemple — fiche produit</p>
+    <div class="product glass glass--refract" id="demoCard">
+      <div class="visual">
+        <svg class="flacon" viewBox="0 0 120 170" fill="none">
+          <rect x="34" y="2" width="52" height="22" rx="4" fill="rgba(255,255,255,.35)"/>
+          <rect x="48" y="22" width="24" height="16" fill="rgba(255,255,255,.25)"/>
+          <rect x="24" y="38" width="72" height="128" rx="14" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.4)"/>
+          <rect x="24" y="96" width="72" height="70" rx="14" fill="rgba(216,162,78,.45)"/>
+          <ellipse cx="48" cy="64" rx="10" ry="22" fill="rgba(255,255,255,.4)"/>
+        </svg>
+      </div>
+      <div class="meta">
+        <span class="cat">Eau de parfum · 50 ml</span>
+        <h3>Nuit Ambrée</h3>
+        <p class="insp">Inspiré des grandes signatures orientales boisées</p>
+        <div class="notes">
+          <span class="chip">Ambre</span><span class="chip">Vanille</span>
+          <span class="chip">Bois de santal</span><span class="chip">Safran</span>
+        </div>
+        <div class="price-row">
+          <span class="price">34€ <small>· 0,68€/ml</small></span>
+          <button class="btn btn--gold">Ajouter</button>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <b>Règle d'or accessibilité :</b> le texte ne vit jamais directement sur le verre. Ici les notes olfactives sont posées sur des pastilles solides (<code>.chip</code>) — exactement la consigne d'Apple. Le verre habille les contrôles, le contenu reste lisible.
+    </div>
+  </section>
+
+  <!-- CONTRÔLES -->
+  <section>
+    <p class="sec-label">Réglages du matériau</p>
+    <div class="controls glass">
+      <div class="row">
+        <label for="tint">Opacité du verre</label>
+        <input type="range" id="tint" min="4" max="40" value="14">
+        <output id="tintOut">14%</output>
+      </div>
+      <div class="row">
+        <label for="blur">Flou (backdrop)</label>
+        <input type="range" id="blur" min="0" max="30" value="14">
+        <output id="blurOut">14px</output>
+      </div>
+      <div class="row">
+        <label for="radius">Arrondi</label>
+        <input type="range" id="radius" min="0" max="40" value="26">
+        <output id="radiusOut">26px</output>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <label style="color:var(--ink)">Réfraction SVG</label>
+          <p class="hint">Effet « liquide » authentique — Chrome &amp; Edge uniquement.</p>
+        </div>
+        <div class="switch on" id="refractSwitch" role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODE -->
+  <section>
+    <p class="sec-label">Le code, prêt à coller</p>
+    <div class="code-card glass">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-pane="css">globals.css</button>
+        <button class="tab" data-pane="svg">Filtre SVG</button>
+        <button class="tab" data-pane="react">Composant React</button>
+        <button class="tab" data-pane="tw">tailwind.config</button>
+      </div>
+      <div class="code-body">
+        <button class="copy" onclick="copyPane(this)">Copier</button>
+
+        <div class="pane active" id="pane-css"><pre><span class="c">/* Tokens du matériau — pilotables (cf. curseur macOS 27) */</span>
+<span class="k">:root</span> {
+  <span class="k">--glass-tint</span>: 14%;
+  <span class="k">--glass-blur</span>: 14px;
+  <span class="k">--glass-radius</span>: 26px;
+  <span class="k">--glass-fill</span>: color-mix(in srgb, white var(--glass-tint), transparent);
+  <span class="k">--glass-border</span>: color-mix(in srgb, white 26%, transparent);
+}
+
+<span class="c">/* Base cross-browser */</span>
+<span class="k">.glass</span> {
+  background: <span class="k">var</span>(--glass-fill);
+  -webkit-backdrop-filter: blur(<span class="k">var</span>(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(<span class="k">var</span>(--glass-blur)) saturate(180%);
+  border: 1px solid <span class="k">var</span>(--glass-border);
+  border-radius: <span class="k">var</span>(--glass-radius);
+  box-shadow:
+    0 10px 40px rgba(0,0,0,.28),
+    inset 0 1px 0 color-mix(in srgb, white 42%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, white 8%, transparent);
+  position: relative; isolation: isolate;
+}
+<span class="c">/* Reflet spéculaire : le détail qui fait « verre » */</span>
+<span class="k">.glass::before</span> {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg,
+    color-mix(in srgb,white 30%,transparent) 0%, transparent 38%,
+    transparent 62%, color-mix(in srgb,white 10%,transparent) 100%);
+}
+<span class="c">/* Bonus réfraction — enrichissement progressif */</span>
+<span class="k">@supports</span> (backdrop-filter: url(#x)) {
+  <span class="k">.glass--refract</span> {
+    backdrop-filter: blur(calc(<span class="k">var</span>(--glass-blur) * .4))
+                     saturate(180%) url(#liquid-refraction);
+  }
+}</pre></div>
+
+        <div class="pane" id="pane-svg"><pre><span class="c">&lt;!-- À placer une fois dans le &lt;body&gt; (layout.tsx). Invisible. --&gt;</span>
+<span class="c">&lt;!-- feDisplacementMap = la distorsion « liquide » du fond --&gt;</span>
+&lt;<span class="k">svg</span> width=<span class="s">"0"</span> height=<span class="s">"0"</span> style=<span class="s">"position:absolute"</span> aria-hidden=<span class="s">"true"</span>&gt;
+  &lt;<span class="k">filter</span> id=<span class="s">"liquid-refraction"</span>
+          x=<span class="s">"-20%"</span> y=<span class="s">"-20%"</span> width=<span class="s">"140%"</span> height=<span class="s">"140%"</span>&gt;
+    &lt;<span class="k">feTurbulence</span> type=<span class="s">"fractalNoise"</span>
+        baseFrequency=<span class="s">"0.009 0.009"</span> numOctaves=<span class="s">"2"</span>
+        seed=<span class="s">"7"</span> result=<span class="s">"noise"</span>/&gt;
+    &lt;<span class="k">feGaussianBlur</span> in=<span class="s">"noise"</span> stdDeviation=<span class="s">"2.5"</span> result=<span class="s">"soft"</span>/&gt;
+    &lt;<span class="k">feDisplacementMap</span> in=<span class="s">"SourceGraphic"</span> in2=<span class="s">"soft"</span>
+        scale=<span class="s">"36"</span> xChannelSelector=<span class="s">"R"</span> yChannelSelector=<span class="s">"G"</span>/&gt;
+  &lt;/<span class="k">filter</span>&gt;
+&lt;/<span class="k">svg</span>&gt;
+
+<span class="c">/* scale ↑ = distorsion plus forte. baseFrequency ↑ = grain plus fin. */</span>
+<span class="c">/* Limite : ne marche que sur Chromium. Le @supports gère le fallback. */</span></pre></div>
+
+        <div class="pane" id="pane-react"><pre><span class="c">// components/glass-card.tsx — compatible shadcn (cn helper)</span>
+<span class="k">import</span> { cn } <span class="k">from</span> <span class="s">"@/lib/utils"</span>;
+
+<span class="k">interface</span> GlassCardProps <span class="k">extends</span> React.HTMLAttributes&lt;HTMLDivElement&gt; {
+  refract?: boolean;  <span class="c">// active la réfraction SVG</span>
+}
+
+<span class="k">export function</span> <span class="k">GlassCard</span>({ className, refract, ...props }: GlassCardProps) {
+  <span class="k">return</span> (
+    &lt;div
+      className={cn(<span class="s">"glass"</span>, refract &amp;&amp; <span class="s">"glass--refract"</span>, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+<span class="c">// Usage :</span>
+<span class="c">// &lt;GlassCard refract className="p-6"&gt;…&lt;/GlassCard&gt;</span>
+<span class="c">// Le texte va sur des éléments solides à l'intérieur, pas sur le verre.</span></pre></div>
+
+        <div class="pane" id="pane-tw"><pre><span class="c">// tailwind.config.ts — expose .glass via @layer ou plugin</span>
+<span class="c">// Le plus simple : mets .glass dans globals.css (onglet 1)</span>
+<span class="c">// et ajoute juste les utilitaires de fond pour le contraste :</span>
+
+<span class="k">export default</span> {
+  theme: {
+    extend: {
+      backdropBlur: { glass: <span class="s">"14px"</span> },
+      borderRadius: { glass: <span class="s">"26px"</span> },
+      colors: {
+        glass: {
+          fill: <span class="s">"color-mix(in srgb, white 14%, transparent)"</span>,
+          border: <span class="s">"color-mix(in srgb, white 26%, transparent)"</span>,
+        },
+      },
+    },
+  },
+};
+
+<span class="c">// Puis en JSX si tu préfères les classes utilitaires :</span>
+<span class="c">// className="bg-glass-fill backdrop-blur-glass border</span>
+<span class="c">//            border-glass-border rounded-glass shadow-xl"</span></pre></div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>Conseil conversion :</b> sur ethyl96.com (B2B) et label-ethyl.com, garde le verre pour la nav, les boutons flottants, les filtres et les overlays. Les blocs de contenu dense (descriptions, FDS, tableaux de prix) restent sur fond solide. Le verre est un accent qui crée de la hiérarchie — pas un calque universel.
+    </div>
+  </section>
+
+  <footer>
+    Kit Liquid Glass — adapté pour Label Ethyl · Next.js / Tailwind / shadcn<br>
+    Réfraction = Chromium · Base glassmorphism = tous navigateurs modernes
+  </footer>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const bind = (id, suffix, varName) => {
+    const el = document.getElementById(id);
+    const out = document.getElementById(id + 'Out');
+    el.addEventListener('input', () => {
+      out.textContent = el.value + suffix;
+      root.style.setProperty(varName, el.value + suffix);
+    });
+  };
+  bind('tint','%','--glass-tint');
+  bind('blur','px','--glass-blur');
+  bind('radius','px','--glass-radius');
+
+  // toggle réfraction
+  const sw = document.getElementById('refractSwitch');
+  const card = document.getElementById('demoCard');
+  const toggle = () => {
+    const on = sw.classList.toggle('on');
+    sw.setAttribute('aria-checked', on);
+    card.classList.toggle('glass--refract', on);
+  };
+  sw.addEventListener('click', toggle);
+  sw.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(); }});
+
+  // onglets de code
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('pane-' + t.dataset.pane).classList.add('active');
+    });
+  });
+
+  // copier
+  function copyPane(btn){
+    const pane = document.querySelector('.pane.active pre');
+    navigator.clipboard.writeText(pane.innerText).then(() => {
+      const old = btn.textContent; btn.textContent = 'Copié ✓';
+      setTimeout(() => btn.textContent = old, 1400);
+    });
+  }
+  window.copyPane = copyPane;
+</script>
+</body>
+</html>

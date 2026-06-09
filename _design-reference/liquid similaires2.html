@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parfum Similaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* — Fond (conservé du kit, palette resserrée et plus sophistiquée) — */
+    --bg-base:   #FFFBFD;   /* blanc qui tire très légèrement vers le rose */
+    --blob-rose1:#F6B9CE;
+    --blob-rose2:#FBD3E0;
+    --blob-rose3:#F2C4D8;
+    --blob-cream:#FDEFF4;
+
+    /* — Système Liquid Glass — */
+    --glass-tint: 55%;       /* plus opaque qu'en sombre, pour exister sur blanc */
+    --glass-blur: 16px;
+    --glass-sat: 185%;
+    --glass-radius: 24px;
+    --glass-fill: color-mix(in srgb, white var(--glass-tint), transparent);
+    --glass-border: color-mix(in srgb, white 75%, transparent);
+
+    /* — Texte & accent (l'or remplacé par un rosé poudré, utilisé avec parcimonie) — */
+    --ink:      #3A2230;   /* prune foncé chaud → lisible sur fond clair */
+    --ink-soft: color-mix(in srgb, var(--ink) 55%, transparent);
+    --accent:   #C76B86;   /* rose plus profond pour contraster sur blanc */
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+    --accent-ink: #FFFFFF;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Inter',system-ui,sans-serif; color:var(--ink);
+    background:var(--bg-base); line-height:1.55; min-height:100vh;
+    overflow-x:hidden; position:relative; -webkit-font-smoothing:antialiased;
+  }
+
+  /* ——— Fond animé (du kit) ——— */
+  .backdrop{ position:fixed; inset:0; z-index:0; overflow:hidden; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(85px); opacity:.5; }
+  .blob.a{ width:48vw; height:48vw; background:var(--blob-rose1); top:-10vw; left:-8vw; animation:d1 26s ease-in-out infinite; }
+  .blob.b{ width:42vw; height:42vw; background:var(--blob-rose2); top:34vh; right:-12vw; animation:d2 32s ease-in-out infinite; }
+  .blob.c{ width:52vw; height:52vw; background:var(--blob-cream); bottom:-16vw; left:16vw; animation:d3 30s ease-in-out infinite; }
+  .blob.d{ width:28vw; height:28vw; background:var(--blob-rose3); top:14vh; left:42vw; animation:d1 36s ease-in-out infinite reverse; }
+  @keyframes d1{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(6vw,8vh) scale(1.1);} }
+  @keyframes d2{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(-7vw,-5vh) scale(1.08);} }
+  @keyframes d3{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(4vw,-7vh) scale(1.12);} }
+
+  /* ============ SYSTÈME VERRE ============ */
+  .glass{
+    background:var(--glass-fill);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.05);
+    backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(1.05);
+    border:1px solid var(--glass-border); border-radius:var(--glass-radius);
+    box-shadow:0 10px 40px rgba(150, 80, 110, .14),
+      inset 0 1px 0 rgba(255,255,255,.85),
+      inset 0 -1px 0 rgba(170,110,140,.08);
+    position:relative; isolation:isolate;
+  }
+  .glass::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+    background:linear-gradient(135deg, color-mix(in srgb,white 32%,transparent) 0%, transparent 40%, transparent 60%, color-mix(in srgb,white 11%,transparent) 100%);
+    opacity:.5;
+  }
+  @supports (backdrop-filter:url(#x)){
+    .glass--refract{
+      -webkit-backdrop-filter:blur(calc(var(--glass-blur)*.45)) saturate(var(--glass-sat)) url(#liquid-refraction);
+      backdrop-filter:blur(calc(var(--glass-blur)*.45)) saturate(var(--glass-sat)) url(#liquid-refraction);
+    }
+  }
+
+  /* ——— Boutons (verre, plus d'or) ——— */
+  .btn{ font-family:'Inter'; font-weight:600; font-size:14px; padding:12px 22px; border-radius:999px;
+    cursor:pointer; color:var(--ink); transition:.22s ease; display:inline-flex; align-items:center; gap:8px;
+    background:var(--glass-fill); border:1px solid var(--glass-border);
+    -webkit-backdrop-filter:blur(10px) saturate(170%); backdrop-filter:blur(10px) saturate(170%); }
+  .btn:hover{ transform:translateY(-1px); box-shadow:0 8px 24px rgba(150,80,110,.18); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .btn--primary{ background:color-mix(in srgb,white 26%,transparent); border-color:color-mix(in srgb,white 44%,transparent); }
+  .btn--primary:hover{ background:color-mix(in srgb,white 34%,transparent); }
+
+  .wrap{ position:relative; z-index:2; max-width:1120px; margin:0 auto; padding:0 24px; }
+
+  /* ——— NAV ——— */
+  .nav{ position:sticky; top:14px; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:11px 14px 11px 24px; border-radius:999px; margin:14px auto 0; max-width:1000px; }
+  .brand{ display:flex; flex-direction:column; line-height:1; }
+  .brand b{ font-family:'Fraunces',serif; font-weight:500; font-size:19px; letter-spacing:.02em; }
+  .brand span{ font-size:9px; letter-spacing:.34em; text-transform:uppercase; color:var(--accent); margin-top:3px; }
+  .nav nav{ display:flex; gap:4px; }
+  .nav nav a{ color:var(--ink-soft); text-decoration:none; font-size:13px; font-weight:500; padding:8px 13px; border-radius:999px; transition:.22s; }
+  .nav nav a:hover{ color:var(--ink); background:color-mix(in srgb,white 13%,transparent); }
+  .cart{ position:relative; }
+  .cart-count{ position:absolute; top:-4px; right:-4px; background:var(--accent); color:var(--accent-ink);
+    font-size:10px; font-weight:600; width:17px; height:17px; border-radius:50%; display:grid; place-items:center; }
+
+  /* ——— HERO ——— */
+  .hero{ display:grid; grid-template-columns:1.15fr .85fr; gap:48px; align-items:center; padding:72px 0 60px; }
+  .eyebrow{ font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); margin-bottom:20px; }
+  h1{ font-family:'Fraunces',serif; font-weight:500; font-size:clamp(36px,5.4vw,60px); line-height:1.03; letter-spacing:-.02em; }
+  h1 em{ font-style:italic; }
+  .hero p.lede{ max-width:430px; margin:22px 0 30px; color:var(--ink-soft); font-size:16px; }
+  .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; }
+
+  /* carte flacon hero (signature : l'équivalence olfactive) */
+  .hero-card{ padding:30px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .flacon{ width:96px; height:138px; margin-bottom:18px; }
+  .equiv{ font-family:'Fraunces',serif; font-size:13px; color:var(--ink-soft); font-style:italic; }
+  .hero-card .fam{ font-family:'Fraunces',serif; font-size:22px; margin:6px 0 2px; }
+  .hero-card .vs{ display:flex; align-items:center; gap:14px; margin:18px 0 6px; width:100%; justify-content:center; }
+  .hero-card .vs div{ text-align:center; }
+  .hero-card .vs .lab{ font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
+  .hero-card .vs .val{ font-family:'Fraunces',serif; font-size:24px; }
+  .hero-card .vs .approx{ font-size:26px; color:var(--accent); }
+  .strike{ color:var(--ink-soft); text-decoration:line-through; opacity:.7; }
+
+  /* ——— Bandeau confiance ——— */
+  .trust{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:8px 0 64px; }
+  .trust .item{ padding:20px 22px; }
+  .trust .item .n{ font-family:'Fraunces',serif; font-size:26px; }
+  .trust .item .t{ font-size:13px; color:var(--ink-soft); margin-top:3px; }
+
+  /* ——— Section ——— */
+  section{ margin-bottom:72px; }
+  .sec-head{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:24px; gap:16px; flex-wrap:wrap; }
+  .sec-head h2{ font-family:'Fraunces',serif; font-weight:500; font-size:clamp(26px,3.4vw,36px); letter-spacing:-.01em; }
+  .sec-head p{ color:var(--ink-soft); font-size:14px; max-width:360px; }
+
+  /* filtre familles */
+  .families{ display:flex; gap:7px; flex-wrap:wrap; padding:7px; border-radius:999px; align-self:flex-start; }
+  .fam-btn{ font-family:'Inter'; font-size:12.5px; font-weight:500; padding:8px 15px; border-radius:999px;
+    cursor:pointer; border:none; background:transparent; color:var(--ink-soft); transition:.2s; }
+  .fam-btn:hover{ color:var(--ink); }
+  .fam-btn.active{ background:var(--accent-soft); color:var(--ink); border:1px solid var(--accent); }
+
+  /* grille produits */
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .card{ overflow:hidden; padding:0; display:flex; flex-direction:column; transition:transform .25s ease; }
+  .card:hover{ transform:translateY(-3px); }
+  .card .top{ aspect-ratio:1/.92; display:grid; place-items:center; position:relative;
+    background:radial-gradient(circle at 42% 36%, color-mix(in srgb,white 16%,transparent), transparent 62%); }
+  .card .code{ position:absolute; top:14px; left:16px; font-family:'Fraunces',serif; font-size:13px; color:var(--ink-soft); }
+  .card .fam-tag{ position:absolute; top:14px; right:14px; font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+    padding:4px 9px; border-radius:999px; background:color-mix(in srgb,white 55%,transparent); border:1px solid color-mix(in srgb,var(--ink) 14%,transparent); color:var(--ink); }
+  .mini-flacon{ width:62px; height:90px; }
+  /* la zone texte est plus opaque → lisibilité garantie (texte jamais sur le verre pur) */
+  .card .body{ padding:20px 20px 22px; background:color-mix(in srgb, white 60%, transparent); }
+  .card h3{ font-family:'Fraunces',serif; font-weight:500; font-size:20px; line-height:1.1; }
+  .card .insp{ color:var(--ink-soft); font-size:12.5px; margin-top:4px; }
+  .notes{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 16px; }
+  .chip{ font-size:11px; padding:4px 10px; border-radius:999px; background:color-mix(in srgb,white 50%,transparent);
+    border:1px solid color-mix(in srgb,var(--ink) 14%,transparent); color:var(--ink); }
+  .card .buy{ display:flex; align-items:center; justify-content:space-between; margin-top:auto; }
+  .card .price{ font-family:'Fraunces',serif; font-size:22px; }
+  .card .price small{ font-family:'Inter'; font-size:12px; color:var(--ink-soft); font-weight:400; }
+  .add{ font-size:13px; font-weight:600; padding:9px 16px; border-radius:999px; cursor:pointer; color:var(--ink);
+    background:color-mix(in srgb,white 22%,transparent); border:1px solid var(--glass-border); transition:.2s; }
+  .add:hover{ background:color-mix(in srgb,white 32%,transparent); }
+  .add:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .add.added{ background:var(--accent-soft); border-color:var(--accent); }
+
+  /* ——— Méthode ——— */
+  .method{ padding:40px 38px; }
+  .method-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:34px; margin-top:8px; }
+  .step .num{ font-family:'Fraunces',serif; font-size:15px; color:var(--accent); }
+  .step h4{ font-family:'Fraunces',serif; font-weight:500; font-size:18px; margin:8px 0 6px; }
+  .step p{ font-size:13.5px; color:var(--ink-soft); }
+
+  /* ——— Footer ——— */
+  footer.foot{ padding:34px 36px; margin-bottom:40px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+  footer.foot .brand b{ font-size:17px; }
+  footer.foot .cols{ display:flex; gap:54px; flex-wrap:wrap; }
+  footer.foot .col h5{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+  footer.foot .col a{ display:block; color:var(--ink-soft); text-decoration:none; font-size:13px; padding:3px 0; transition:.2s; }
+  footer.foot .col a:hover{ color:var(--ink); }
+  .legal{ text-align:center; color:var(--ink-soft); font-size:11.5px; padding-bottom:50px; }
+
+  @media (max-width:880px){
+    .hero{ grid-template-columns:1fr; gap:32px; padding:48px 0 40px; }
+    .trust{ grid-template-columns:1fr; }
+    .grid{ grid-template-columns:repeat(2,1fr); }
+    .method-grid{ grid-template-columns:1fr; gap:24px; }
+    .nav nav{ display:none; }
+  }
+  @media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce){
+    .blob{ animation:none !important; } html{ scroll-behavior:auto; }
+    .card:hover,.btn:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="liquid-refraction" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.009 0.009" numOctaves="2" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2.5" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="36" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="backdrop">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="blob d"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- NAV -->
+  <header class="nav glass">
+    <div class="brand"><b>Parfum Similaire</b><span>Parfums Similaires</span></div>
+    <nav>
+      <a href="#collection">Collection</a>
+      <a href="#familles">Familles</a>
+      <a href="#methode">Notre méthode</a>
+      <a href="#">Contact</a>
+    </nav>
+    <button class="btn btn--primary cart">Panier <span class="cart-count" id="count">0</span></button>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Fabriqué en France · Concentration 30%</p>
+      <h1>La même signature.<br><em>Pas le même prix.</em></h1>
+      <p class="lede">Des fragrances composées dans l'esprit des grandes familles olfactives de la parfumerie de niche — sans le coût de la marque. Vous payez le parfum, pas le flacon.</p>
+      <div class="hero-cta">
+        <a href="#collection" class="btn btn--primary">Découvrir la collection</a>
+        <a href="#methode" class="btn">Comment ça marche</a>
+      </div>
+    </div>
+    <div class="hero-card glass glass--refract">
+      <svg class="flacon" viewBox="0 0 96 138" fill="none">
+        <rect x="28" y="2" width="40" height="18" rx="3" fill="rgba(255,255,255,.34)"/>
+        <rect x="39" y="20" width="18" height="12" fill="rgba(255,255,255,.24)"/>
+        <rect x="18" y="32" width="60" height="104" rx="12" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.4)"/>
+        <rect x="18" y="78" width="60" height="58" rx="12" fill="rgba(224,182,196,.5)"/>
+        <ellipse cx="38" cy="54" rx="8" ry="18" fill="rgba(255,255,255,.4)"/>
+      </svg>
+      <p class="equiv">Profil olfactif</p>
+      <p class="fam">Oriental Boisé</p>
+      <div class="vs">
+        <div><div class="lab">Origine niche</div><div class="val strike">180€</div></div>
+        <div class="approx">≈</div>
+        <div><div class="lab">Parfum Similaire</div><div class="val">34€</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <div class="trust">
+    <div class="item glass"><div class="n">30%</div><div class="t">Concentration en essence — tenue longue durée, sillage marqué.</div></div>
+    <div class="item glass"><div class="n">−75%</div><div class="t">Le juste prix : vous ne payez ni la marque ni le marketing.</div></div>
+    <div class="item glass"><div class="n">100%</div><div class="t">Composé et conditionné en France, sans alcool dénaturant agressif.</div></div>
+  </div>
+
+  <!-- COLLECTION -->
+  <section id="collection">
+    <div class="sec-head">
+      <div>
+        <h2>La collection</h2>
+        <p>Chaque référence porte un code et une famille olfactive. À vous de trouver la vôtre.</p>
+      </div>
+      <div class="families glass" id="familles" role="tablist">
+        <button class="fam-btn active" data-fam="all">Toutes</button>
+        <button class="fam-btn" data-fam="oriental">Oriental</button>
+        <button class="fam-btn" data-fam="boise">Boisé</button>
+        <button class="fam-btn" data-fam="floral">Floral</button>
+        <button class="fam-btn" data-fam="frais">Frais</button>
+        <button class="fam-btn" data-fam="gourmand">Gourmand</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <!-- cartes injectées en JS -->
+    </div>
+  </section>
+
+  <!-- MÉTHODE -->
+  <section id="methode">
+    <div class="method glass">
+      <div class="sec-head"><div><h2>Notre méthode</h2><p>Pas de magie, de la chimie honnête.</p></div></div>
+      <div class="method-grid">
+        <div class="step">
+          <div class="num">01</div>
+          <h4>On part de la famille</h4>
+          <p>On identifie le profil olfactif recherché — oriental, boisé, hespéridé — et ses notes de tête, cœur et fond.</p>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <h4>On compose à concentration élevée</h4>
+          <p>30% d'essence, contre 8 à 15% pour une eau de toilette classique. La tenue et le sillage en découlent.</p>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <h4>On retire le superflu</h4>
+          <p>Flacon sobre, pas de campagne à plusieurs millions. Ce qui reste dans le prix, c'est le parfum.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot glass">
+    <div class="brand"><b style="font-family:'Fraunces',serif;font-weight:500;">Parfum Similaire</b><span style="font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);">Parfums Similaires</span>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin-top:14px;max-width:230px;">La parfumerie sans la marge de la marque. Fabriqué en France.</p>
+    </div>
+    <div class="cols">
+      <div class="col"><h5>Boutique</h5><a href="#collection">Collection</a><a href="#familles">Familles olfactives</a><a href="#">Coffrets</a><a href="#">Recharges</a></div>
+      <div class="col"><h5>Maison</h5><a href="#methode">Notre méthode</a><a href="#">À propos</a><a href="#">Engagements</a></div>
+      <div class="col"><h5>Aide</h5><a href="#">Livraison</a><a href="#">Retours</a><a href="#">Contact</a></div>
+    </div>
+  </footer>
+  <p class="legal">© 2026 Parfum Similaire — Global Beauty Industrie. Les familles olfactives décrivent des profils ; aucune affiliation avec des marques tierces.</p>
+
+</div>
+
+<script>
+  const produits = [
+    { code:"N°07", nom:"Nuit Ambrée",   fam:"oriental", tag:"Oriental", insp:"Dans l'esprit des grands orientaux boisés", prix:34, notes:["Ambre","Vanille","Santal","Safran"] },
+    { code:"N°12", nom:"Voile Poudré",  fam:"floral",   tag:"Floral",   insp:"Un floral poudré, iris et musc blanc",       prix:32, notes:["Iris","Rose","Musc","Violette"] },
+    { code:"N°23", nom:"Cap Vétiver",   fam:"frais",    tag:"Frais",    insp:"Aromatique frais, signature masculine nette", prix:33, notes:["Bergamote","Vétiver","Lavande","Cèdre"] },
+    { code:"N°31", nom:"Cuir & Tabac",  fam:"boise",    tag:"Boisé",    insp:"Boisé cuiré, intense et enveloppant",         prix:36, notes:["Cuir","Tabac","Épices","Patchouli"] },
+    { code:"N°44", nom:"Praline Noire", fam:"gourmand", tag:"Gourmand", insp:"Gourmand sucré, addictif et chaleureux",       prix:35, notes:["Caramel","Fève tonka","Praline","Cacao"] },
+    { code:"N°58", nom:"Sel & Cèdre",   fam:"frais",    tag:"Frais",    insp:"Hespéridé marin, frais et lumineux",          prix:31, notes:["Citron","Sel","Cèdre","Ambre gris"] },
+    { code:"N°63", nom:"Oud Velours",   fam:"oriental", tag:"Oriental", insp:"Oriental précieux, oud et rose",              prix:39, notes:["Oud","Rose","Safran","Bois"] },
+    { code:"N°70", nom:"Fleur de Thé",  fam:"floral",   tag:"Floral",   insp:"Floral vert et délicat, thé blanc",           prix:32, notes:["Thé blanc","Jasmin","Freesia","Musc"] },
+    { code:"N°81", nom:"Bois Fumé",     fam:"boise",    tag:"Boisé",    insp:"Boisé fumé, vétiver et encens",               prix:36, notes:["Vétiver","Encens","Cèdre","Poivre"] },
+  ];
+
+  const flaconSVG = `<svg class="mini-flacon" viewBox="0 0 62 90" fill="none">
+    <rect x="18" y="1" width="26" height="12" rx="2" fill="rgba(255,255,255,.32)"/>
+    <rect x="25" y="13" width="12" height="8" fill="rgba(255,255,255,.22)"/>
+    <rect x="11" y="21" width="40" height="68" rx="9" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.38)"/>
+    <rect x="11" y="52" width="40" height="37" rx="9" fill="rgba(224,182,196,.46)"/>
+    <ellipse cx="25" cy="38" rx="5" ry="12" fill="rgba(255,255,255,.38)"/>
+  </svg>`;
+
+  const grid = document.getElementById('grid');
+  const render = (filtre='all') => {
+    grid.innerHTML = produits
+      .filter(p => filtre==='all' || p.fam===filtre)
+      .map(p => `
+        <article class="card glass" data-fam="${p.fam}">
+          <div class="top">
+            <span class="code">${p.code}</span>
+            <span class="fam-tag">${p.tag}</span>
+            ${flaconSVG}
+          </div>
+          <div class="body">
+            <h3>${p.nom}</h3>
+            <p class="insp">${p.insp}</p>
+            <div class="notes">${p.notes.map(n=>`<span class="chip">${n}</span>`).join('')}</div>
+            <div class="buy">
+              <span class="price">${p.prix}€ <small>· 50 ml</small></span>
+              <button class="add" aria-label="Ajouter ${p.nom} au panier">Ajouter</button>
+            </div>
+          </div>
+        </article>`).join('');
+    bindAdd();
+  };
+
+  let count = 0;
+  const countEl = document.getElementById('count');
+  const bindAdd = () => {
+    document.querySelectorAll('.add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        count++; countEl.textContent = count;
+        btn.textContent = 'Ajouté ✓'; btn.classList.add('added');
+        setTimeout(() => { btn.textContent = 'Ajouter'; btn.classList.remove('added'); }, 1300);
+      });
+    });
+  };
+
+  document.querySelectorAll('.fam-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.fam-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      render(b.dataset.fam);
+    });
+  });
+
+  render();
+</script>
+
+<!-- ===== Injection produits Shopify (Storefront API, token PUBLIC côté client) =====
+     IIFE isolée : ne redéclare AUCUN identifiant top-level du script ci-dessus. -->
+<script>
+(function () {
+  const SHOPIFY_DOMAIN = "https-parfum-similaire-com.myshopify.com";
+  const SHOPIFY_TOKEN  = "97b9dfa85be3675e394d017489d3de72"; // token Storefront PUBLIC — conçu pour le navigateur
+  const API_VERSION    = "2026-01";
+
+  const grid = document.getElementById("grid");
+  if (!grid) return;
+
+  // Flacon SVG repris du design existant (choix : pas de photo).
+  const flaconSVG = `<svg class="mini-flacon" viewBox="0 0 62 90" fill="none">
+    <rect x="18" y="1" width="26" height="12" rx="2" fill="rgba(255,255,255,.32)"/>
+    <rect x="25" y="13" width="12" height="8" fill="rgba(255,255,255,.22)"/>
+    <rect x="11" y="21" width="40" height="68" rx="9" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.38)"/>
+    <rect x="11" y="52" width="40" height="37" rx="9" fill="rgba(224,182,196,.46)"/>
+    <ellipse cx="25" cy="38" rx="5" ry="12" fill="rgba(255,255,255,.38)"/>
+  </svg>`;
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const fmtPrice = (amount, currency) => {
+    const v = parseFloat(amount);
+    if (isNaN(v)) return esc(amount + " " + currency);
+    try { return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(v); }
+    catch { return v.toFixed(2).replace(".", ",") + " €"; }
+  };
+
+  // Neutralise le filtre familles : pas de donnée "famille" dans la requête,
+  // on retire les écouteurs (clone) pour qu'ils n'écrasent plus #grid. Bandeau visible mais inerte.
+  document.querySelectorAll("#familles .fam-btn").forEach((b) => b.replaceWith(b.cloneNode(true)));
+
+  // Compteur panier (même comportement que l'existant) — délégué sur la grille injectée.
+  let count = 0;
+  const countEl = document.getElementById("count");
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".add");
+    if (!btn) return;
+    count += 1;
+    if (countEl) countEl.textContent = String(count);
+    btn.textContent = "Ajouté ✓";
+    btn.classList.add("added");
+    setTimeout(() => { btn.textContent = "Ajouter"; btn.classList.remove("added"); }, 1300);
+  });
+
+  // Carte épurée : flacon SVG + titre + prix + Ajouter (mêmes classes que l'existant).
+  const cardHTML = (p) => `
+        <article class="card glass">
+          <div class="top">
+            ${flaconSVG}
+          </div>
+          <div class="body">
+            <h3>${esc(p.title)}</h3>
+            <div class="buy">
+              <span class="price">${fmtPrice(p.amount, p.currency)}</span>
+              <button class="add" data-variant-id="${esc(p.variantId)}" aria-label="Ajouter ${esc(p.title)} au panier">Ajouter</button>
+            </div>
+          </div>
+        </article>`;
+
+  const QUERY = `{
+    products(first: 50) {
+      edges { node {
+        title
+        handle
+        featuredImage { url altText }
+        priceRange { minVariantPrice { amount currencyCode } }
+        variants(first: 1) { edges { node { id } } }
+      } }
+    }
+  }`;
+
+  grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-soft);font-size:13px;">Chargement des produits…</p>`;
+
+  fetch(`https://${SHOPIFY_DOMAIN}/api/${API_VERSION}/graphql.json`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Shopify-Storefront-Access-Token": SHOPIFY_TOKEN,
+    },
+    body: JSON.stringify({ query: QUERY }),
+  })
+    .then((r) => r.json())
+    .then((json) => {
+      const edges = json && json.data && json.data.products && json.data.products.edges;
+      if (!edges || !edges.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-soft);font-size:13px;">Aucun produit renvoyé. Réponse : ${esc(JSON.stringify(json).slice(0, 200))}</p>`;
+        return;
+      }
+      const products = edges.map(({ node }) => ({
+        title: node.title,
+        handle: node.handle,
+        amount: node.priceRange.minVariantPrice.amount,
+        currency: node.priceRange.minVariantPrice.currencyCode,
+        variantId: node.variants.edges[0] ? node.variants.edges[0].node.id : "",
+      }));
+      grid.innerHTML = products.map(cardHTML).join("");
+    })
+    .catch((err) => {
+      grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-soft);font-size:13px;">Échec du chargement Shopify : ${esc(err.message)}.<br>En <code>file://</code> le fetch est bloqué (origin null) — lance un serveur local : <code>python3 -m http.server 8080</code></p>`;
+    });
+})();
+</script>
+</body>
+</html>

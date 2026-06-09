@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Mappe les utilitaires Tailwind sur les polices next/font :
+   font-sans → Inter (corps), font-serif → Fraunces (titres). */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --bg-base: #fffbfd;
+  --ink: #3a2230;
+  --accent: #c76b86;
+
+  /* Système Liquid Glass — calibré pour fond clair */
+  --glass-tint: 55%;
+  --glass-blur: 16px;
+  --glass-fill: color-mix(in srgb, white var(--glass-tint), transparent);
+  --glass-border: color-mix(in srgb, white 75%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Décor : halos rosés diffus, écho du thème Liquid Glass clair. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop::before,
+.backdrop::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: 0.5;
+}
+.backdrop::before {
+  width: 46vw;
+  height: 46vw;
+  background: #f6b9ce;
+  top: -8vw;
+  left: -6vw;
+}
+.backdrop::after {
+  width: 40vw;
+  height: 40vw;
+  background: #fbd3e0;
+  bottom: -10vw;
+  right: -8vw;
+}
+
+/* ============ Matériau « verre liquide » (thème clair) ============ */
+.glass {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%) brightness(1.05);
+  backdrop-filter: blur(var(--glass-blur)) saturate(185%) brightness(1.05);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 10px 40px rgba(150, 80, 110, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(170, 110, 140, 0.08);
+  position: relative;
+  isolation: isolate;
+}
+/* Reflet spéculaire diagonal — le détail qui fait « verre ». */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, white 32%, transparent) 0%,
+    transparent 40%,
+    transparent 60%,
+    color-mix(in srgb, white 11%, transparent) 100%
+  );
+  opacity: 0.5;
+}
+/* Réfraction « liquide » — enrichissement progressif (Chromium uniquement). */
+@supports (backdrop-filter: url(#x)) {
+  .glass--refract {
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(185%) url(#liquid-refraction);
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(185%) url(#liquid-refraction);
+  }
+}
