@@ -242,8 +242,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sa
   .grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .filters-bar{margin:10px 0 0;border-radius:16px;padding:10px 12px}
 }
-@media(max-width:380px){
-  .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:480px){
+  .grid{grid-template-columns:1fr;gap:8px}
   .fc{width:66px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -411,7 +411,7 @@ function buildCard(p,delay){
   var name=mk("div","c-name");name.textContent=p.similaire||p.title;body.appendChild(name);
 
   var sub=mk("div","c-sub");
-  if(p.brand){var br=mk("span","c-brand");br.textContent=p.brand;sub.appendChild(br);sub.appendChild(document.createTextNode(" · "));}
+  /* brand masqué visuellement mais actif dans la recherche */
   var fi=FAMS.find(function(x){return x.k===p.famille;});
   var fspan=mk("span");fspan.textContent=(fi?fi.ic:"💎")+" "+(p.famille||"Autres");
   sub.appendChild(fspan);body.appendChild(sub);
@@ -470,7 +470,7 @@ function buildCard(p,delay){
   var tog=mk("div","c-toggle");
   tog.innerHTML='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>Notes & conseils';
   var adv=mk("div","c-advice");
-  adv.textContent="Réplique fidèle de "+(p.similaire||p.title)+(p.brand?" ("+p.brand+")":" ")+". Même signature olfactive, longue tenue garantie.";
+  adv.textContent="Réplique fidèle de "+(p.similaire||p.title)+". Même signature olfactive, longue tenue garantie.";
   tog.addEventListener("click",function(){adv.classList.toggle("open");tog.classList.toggle("open");});
   body.appendChild(tog);body.appendChild(adv);
   card.appendChild(body);
@@ -535,7 +535,7 @@ function render(){
 function setQ(v){document.getElementById("SI").value=v;query=v;render();document.getElementById("SI").focus();}
 
 window.addEventListener("DOMContentLoaded",function(){
-  try{catalog=JSON.parse(atob(B64));}catch(e){console.error(e);}
+  try{const bytes=Uint8Array.from(atob(B64),c=>c.charCodeAt(0));catalog=JSON.parse(new TextDecoder('utf-8').decode(bytes));}catch(e){console.error(e);}
 
   // Famille
   var famDiv=document.getElementById("FAM");
