@@ -1,16 +1,34 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Loader2, ShoppingBag } from "lucide-react"
 import { useCart } from "@/contexts/cart-context"
 import { formatPriceClient } from "@/lib/format"
 import type { ProductVariant } from "@/lib/shopify"
 
 export function AddToCart({ variants }: { variants: ProductVariant[] }) {
-  const { addLine, loading } = useCart()
+  const { addLine, loading, open } = useCart()
   const firstAvailable = variants.find((v) => v.availableForSale) ?? variants[0]
   const [variantId, setVariantId] = useState<string>(firstAvailable?.id ?? "")
   const [quantity, setQuantity] = useState<number>(1)
+
+  // Sticky mobile : ne s'affiche QUE lorsque le CTA principal est sorti du champ
+  // de vision (sinon doublon visuel). Observé via IntersectionObserver.
+  const ctaRef = useRef<HTMLButtonElement>(null)
+  const [showSticky, setShowSticky] = useState(false)
+  useEffect(() => {
+    const el = ctaRef.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry) setShowSticky(!entry.isIntersecting)
+      },
+      { threshold: 0 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   const selected = variants.find((v) => v.id === variantId) ?? firstAvailable
   const hasRealVariants = variants.length > 1 || (variants[0]?.title ?? "Default Title") !== "Default Title"
@@ -21,6 +39,7 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
   }
 
   return (
+    <>
     <div className="flex flex-col gap-3">
       {hasRealVariants && (
         <label className="flex flex-col gap-1 text-sm text-[#3A2230]">
@@ -63,10 +82,11 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
         </div>
 
         <button
+          ref={ctaRef}
           type="button"
           disabled={loading || soldOut}
           onClick={() => void addLine(selected.id, quantity)}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#C76B86] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#C76B86] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -77,5 +97,38 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
         </button>
       </div>
     </div>
+
+      {/* Barre fixe mobile — partage selected / quantity / soldOut / loading avec
+          le bloc ci-dessus : aucun risque de prix ou variante désynchronisés.
+          Masquée quand le drawer est ouvert pour ne pas se superposer. */}
+      {showSticky && !open && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#3A2230]/10 bg-[#FFFBFD]/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(58,34,48,0.08)] backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-6xl items-center gap-3">
+            <div className="flex flex-col leading-tight">
+              {selected.title !== "Default Title" && (
+                <span className="text-[11px] text-[#3A2230]/55">{selected.title}</span>
+              )}
+              <span className="text-base font-bold text-[#3A2230]">
+                {formatPriceClient(selected.price.amount, selected.price.currencyCode)}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={loading || soldOut}
+              onClick={() => void addLine(selected.id, quantity)}
+              aria-label={soldOut ? "Produit épuisé" : "Ajouter au panier"}
+              className="ml-auto inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#C76B86] px-6 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ShoppingBag className="h-4 w-4" />
+              )}
+              {soldOut ? "Épuisé" : "Ajouter au panier"}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

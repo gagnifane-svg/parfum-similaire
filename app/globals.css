@@ -23,6 +23,15 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Masque la scrollbar du rail produits (le swipe/les flèches suffisent). */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   background: var(--bg-base);
   color: var(--ink);

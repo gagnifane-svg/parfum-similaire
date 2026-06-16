@@ -5,12 +5,19 @@ import Link from "next/link"
 import { X, Minus, Plus, Trash2, ShoppingBag, Loader2 } from "lucide-react"
 import { useCart } from "@/contexts/cart-context"
 import { formatPriceClient } from "@/lib/format"
+import { ReassuranceBar } from "@/components/reassurance-bar"
+import { FreeShippingBar } from "@/components/free-shipping-bar"
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from "@/lib/shipping"
 
 export function CartDrawer() {
   const { cart, loading, open, setOpen, totalQuantity, updateLine, removeLine, checkout } = useCart()
 
   const lines = cart?.lines ?? []
   const subtotal = cart?.cost.subtotalAmount
+  // Récap frais de port AVANT le clic checkout (pas de surprise = anti-abandon).
+  const subtotalNum = subtotal ? Number.parseFloat(subtotal.amount) : 0
+  const shippingFree = subtotalNum >= FREE_SHIPPING_THRESHOLD
+  const estimatedTotal = shippingFree ? subtotalNum : subtotalNum + SHIPPING_COST
 
   return (
     <>
@@ -155,13 +162,56 @@ export function CartDrawer() {
 
             <div className="border-t border-[#3A2230]/10 px-5 py-4">
               {subtotal && (
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#3A2230]/60">Sous-total</span>
-                  <span className="text-lg font-bold text-[#3A2230]">
-                    {formatPriceClient(subtotal.amount, subtotal.currencyCode)}
-                  </span>
+                <FreeShippingBar
+                  subtotal={subtotalNum}
+                  currencyCode={subtotal.currencyCode}
+                  className="mb-4"
+                />
+              )}
+
+              <ReassuranceBar variant="compact" className="mb-4" />
+
+              {subtotal && (
+                <div className="space-y-1.5">
+                  {/* Sous-total = chiffre dominant. Le port est introduit avec sa
+                      condition de gratuité pour expliquer la barre, sans dramatiser
+                      le +4,90 €. */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-[#3A2230]/60">Sous-total</span>
+                    <span className="text-lg font-bold text-[#3A2230]">
+                      {formatPriceClient(subtotal.amount, subtotal.currencyCode)}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between text-sm">
+                    <div className="flex flex-col">
+                      <span className="text-[#3A2230]/60">Livraison</span>
+                      {!shippingFree && (
+                        <span className="text-[11px] leading-tight text-[#3A2230]/45">
+                          Offerte dès{" "}
+                          {formatPriceClient(
+                            FREE_SHIPPING_THRESHOLD.toFixed(2),
+                            subtotal.currencyCode
+                          )}
+                        </span>
+                      )}
+                    </div>
+                    {shippingFree ? (
+                      <span className="font-semibold text-[#C76B86]">Offerte</span>
+                    ) : (
+                      <span className="font-medium text-[#3A2230]">
+                        {formatPriceClient(SHIPPING_COST.toFixed(2), subtotal.currencyCode)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#3A2230]/10 pt-1.5">
+                    <span className="text-xs text-[#3A2230]/55">Total estimé</span>
+                    <span className="text-sm font-semibold text-[#3A2230]/70">
+                      {formatPriceClient(estimatedTotal.toFixed(2), subtotal.currencyCode)}
+                    </span>
+                  </div>
                 </div>
               )}
+
               <button
                 type="button"
                 onClick={checkout}
@@ -171,7 +221,7 @@ export function CartDrawer() {
                 {loading ? "Chargement…" : "Commander →"}
               </button>
               <p className="mt-2 text-center text-xs text-[#3A2230]/50">
-                Paiement sécurisé via Shopify
+                TVA incluse · frais de port définitifs confirmés au paiement sécurisé Shopify
               </p>
             </div>
           </>

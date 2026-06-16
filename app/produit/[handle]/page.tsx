@@ -3,7 +3,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getAllProducts, getProduct, formatPrice } from "@/lib/products"
+import { getRecommendations } from "@/lib/recommendations"
 import { AddToCart } from "@/components/add-to-cart"
+import { ProductAssurance } from "@/components/product-assurance"
+import { CrossSell } from "@/components/cross-sell"
+import { CreatorVideosSection } from "@/components/creator-videos-section"
+import { CREATOR_VIDEOS } from "@/lib/creator-videos"
 
 export const revalidate = 600
 
@@ -43,6 +48,10 @@ export default async function ProduitPage({ params }: PageProps) {
   const price = product.priceRange.minVariantPrice
   const img = product.featuredImage
 
+  // Recos cross-sell calculées au build (SSG) : même catégorie puis best-sellers.
+  const allProducts = await getAllProducts()
+  const recommendations = getRecommendations(product, allProducts)
+
   return (
     <article className="flex flex-col gap-8">
       <Link href="/produits" className="text-sm text-[#C76B86] hover:underline">
@@ -73,6 +82,8 @@ export default async function ProduitPage({ params }: PageProps) {
 
           <AddToCart variants={product.variants} />
 
+          <ProductAssurance currencyCode={price.currencyCode} className="mt-1" />
+
           {product.descriptionHtml ? (
             <div
               className="prose-sm mt-4 max-w-none text-[#3A2230]/80 [&_p]:mb-3"
@@ -84,6 +95,21 @@ export default async function ProduitPage({ params }: PageProps) {
           )}
         </div>
       </div>
+
+      <CrossSell products={recommendations} />
+
+      {/* « Elles en parlent » — sous les avis (bloc avis à venir). En collaboration,
+          jamais « avis client ». Pas de ciblage par famille du produit : la donnée
+          olfactive par produit n'existe pas (en attente GBI) → ne rien inventer.
+          Sélection éditoriale de collaborations ; le tri par famille vit sur la page dédiée. */}
+      <CreatorVideosSection
+        videos={CREATOR_VIDEOS.slice(0, 3)}
+        title="Elles en parlent"
+        subtitle="Des créatrices partagent leur expérience de nos parfums. En collaboration."
+        viewAllHref="/elles-en-parlent"
+        viewAllLabel="Toutes les vidéos, par famille →"
+        headingId="creator-videos-pdp"
+      />
     </article>
   )
 }

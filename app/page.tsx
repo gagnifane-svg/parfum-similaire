@@ -1,9 +1,13 @@
 import Link from "next/link"
+import Image from "next/image"
 import { getAllProducts } from "@/lib/products"
 import { ProductGrid } from "@/components/product-grid"
-import { TrustBar } from "@/components/trust-bar"
 import { HowItWorks } from "@/components/how-it-works"
 import { ConceptSection } from "@/components/concept-section"
+import { CreatorVideosSection } from "@/components/creator-videos-section"
+import { CREATOR_VIDEOS } from "@/lib/creator-videos"
+import { ReassuranceBar } from "@/components/reassurance-bar"
+import { ProductRail } from "@/components/product-rail"
 
 // Revalidation ISR : le catalogue Shopify est rafraîchi au plus toutes les 10 min.
 export const revalidate = 600
@@ -14,40 +18,63 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-14">
-      <section className="relative py-12">
-        {/* Halo rosé local DERRIÈRE le verre : donne de la matière à la réfraction
-            (en plus des halos globaux .backdrop). N'est pas une image de fond du bloc. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-2 -z-10 h-64 w-full max-w-2xl -translate-x-1/2 rounded-[50%] bg-[#F6B9CE] opacity-60 blur-[90px] sm:h-72"
-        />
-        <div className="glass glass--refract mx-auto max-w-2xl rounded-[2rem] px-6 py-10 text-center sm:px-12 sm:py-14">
-          <p className="mb-4 text-[10px] uppercase tracking-[0.18em] text-[#C76B86] sm:text-xs sm:tracking-[0.3em]">
-            Parfumerie d&apos;inspiration · Profils olfactifs
-          </p>
-          <h1 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-6xl">
-            La même signature.
-            <br />
-            <em className="italic">Pas le même prix.</em>
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-[#3A2230]/80">
-            Des fragrances composées dans l&apos;esprit des grandes familles olfactives de la
-            parfumerie de niche — sans le coût de la marque.
-          </p>
-          <Link
-            href="/produits"
-            className="mt-8 inline-block rounded-full bg-[#C76B86] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-          >
-            Découvrir la collection
-          </Link>
-        </div>
+      {/* Héros : couverture flacons, entièrement cliquable vers la collection.
+          Le texte est posé sur la zone calme (haut en mobile, colonne gauche en desktop)
+          avec un voile crème discret pour la lisibilité — jamais en plein sur les flacons. */}
+      <section>
+        <Link
+          href="/produits"
+          aria-label="Découvrir la collection"
+          className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-white/40 shadow-[0_20px_60px_-25px_rgba(58,34,48,0.35)] sm:aspect-[16/9] lg:aspect-[1600/533]"
+        >
+          <Image
+            src="/hero-flacons.jpg"
+            alt="Collection Parfum Similaire — flacons F01, F03, M01, F04 et F05"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 1152px"
+            className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
+          />
+          {/* Voile : du haut en mobile, de la gauche en desktop. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#fffbfd]/90 via-[#fffbfd]/35 to-transparent sm:bg-gradient-to-r sm:from-[#fffbfd]/85 sm:via-[#fffbfd]/25 sm:to-transparent"
+          />
+          <div className="absolute inset-0 flex flex-col items-start justify-start p-6 sm:justify-center sm:p-10 lg:p-14">
+            <div className="max-w-[15rem] sm:max-w-sm">
+              <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-[#C76B86] sm:text-xs sm:tracking-[0.3em]">
+                Parfumerie d&apos;inspiration · Profils olfactifs
+              </p>
+              <h1 className="font-serif text-[1.9rem] font-medium leading-tight text-[#3A2230] sm:text-5xl">
+                La même signature.
+                <br />
+                <em className="italic">Pas le même prix.</em>
+              </h1>
+              <span className="mt-6 inline-block rounded-full bg-[#C76B86] px-7 py-3 text-sm font-semibold text-white transition group-hover:opacity-90">
+                Découvrir la collection
+              </span>
+            </div>
+          </div>
+        </Link>
       </section>
 
-      <TrustBar />
+      {/* Rail best-sellers défilable (swipe mobile + flèches desktop), juste sous le hero
+          pour ne pas dégrader le LCP. Cartes Option A : code + prix, jamais de marque. */}
+      <ProductRail />
+
+      {/* Barre réassurance unique (fusion ex-TrustBar) — sous le hero. */}
+      <ReassuranceBar />
 
       <HowItWorks />
 
       <ConceptSection />
+
+      {/* « Elles en parlent » — APRÈS le bloc valeur (cf. emplacements). */}
+      <CreatorVideosSection
+        videos={CREATOR_VIDEOS}
+        subtitle="Des créatrices partagent leur expérience, par famille olfactive. En collaboration."
+        viewAllHref="/elles-en-parlent"
+      />
 
       <section>
         <div className="mb-6 flex items-end justify-between">

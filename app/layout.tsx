@@ -5,6 +5,8 @@ import "./globals.css"
 import { CartProvider } from "@/contexts/cart-context"
 import { CartDrawer } from "@/components/cart-drawer"
 import { CartButton } from "@/components/cart-button"
+import { CookieBanner } from "@/components/cookie-banner"
+import { EmailCapturePopup } from "@/components/email-capture-popup"
 
 // Polices chargées via next/font (auto-host, pas de FOUT, pas de <link> Google).
 const fraunces = Fraunces({
@@ -71,10 +73,43 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto max-w-6xl px-5 py-10">{children}</main>
 
           <footer className="mt-16 border-t border-[#3A2230]/10 px-5 py-10 text-center text-xs text-[#3A2230]/50">
+            <nav className="mb-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <Link href="/produits" className="transition hover:text-[#3A2230]">
+                Collection
+              </Link>
+              <Link href="/elles-en-parlent" className="transition hover:text-[#3A2230]">
+                Elles en parlent
+              </Link>
+              <Link href="/faq" className="transition hover:text-[#3A2230]">
+                FAQ
+              </Link>
+            </nav>
+            <nav className="mb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[#3A2230]/45">
+              <Link href="/mentions-legales" className="transition hover:text-[#3A2230]">
+                Mentions légales
+              </Link>
+              <Link href="/cgv" className="transition hover:text-[#3A2230]">
+                CGV
+              </Link>
+              <Link href="/confidentialite" className="transition hover:text-[#3A2230]">
+                Confidentialité
+              </Link>
+              <Link href="/retours" className="transition hover:text-[#3A2230]">
+                Retours
+              </Link>
+              <Link href="/livraison" className="transition hover:text-[#3A2230]">
+                Livraison
+              </Link>
+              <Link href="/cookies" className="transition hover:text-[#3A2230]">
+                Cookies
+              </Link>
+            </nav>
             © {new Date().getFullYear()} Parfum Similaire — Fabriqué en France. Paiement via Shopify.
           </footer>
 
           <CartDrawer />
+          <CookieBanner />
+          <EmailCapturePopup />
         </CartProvider>
       </body>
     </html>
