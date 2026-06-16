@@ -26,8 +26,13 @@ const inter = Inter({
 
 const SITE_URL = "https://parfum-similaire.com"
 
+// Couche 2 du noindex : balise meta robots, alignée sur la même condition que l'en-tête.
+// Indexable seulement en production Vercel ; noindex,nofollow partout ailleurs.
+const isProd = process.env.VERCEL_ENV === "production"
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  robots: isProd ? undefined : { index: false, follow: false },
   title: {
     default: "Parfum Similaire — La même signature, pas le même prix",
     template: "%s · Parfum Similaire",

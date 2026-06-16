@@ -10,20 +10,33 @@ import { createStorefrontApiClient } from "@shopify/storefront-api-client"
  * (app/actions/cart.ts), pas par import direct.
  */
 
-const storeDomain = process.env.SHOPIFY_STORE_DOMAIN
-const storefrontToken = process.env.SHOPIFY_STOREFRONT_TOKEN
+/**
+ * Client Storefront en validation LAZY.
+ *
+ * La lecture des variables d'env et le `throw` se font à la PREMIÈRE requête réelle,
+ * pas à l'import du module : un import au build (ex. prérendu de app/sitemap.ts) ne
+ * plante donc plus quand l'env est absent. L'erreur explicite reste levée à l'exécution
+ * si les variables manquent vraiment. Aucune valeur par défaut inventée (sauf la version
+ * d'API, optionnelle et déjà documentée).
+ */
+let _client: ReturnType<typeof createStorefrontApiClient> | null = null
 
-if (!storeDomain || !storefrontToken) {
-  throw new Error(
-    "[Shopify] SHOPIFY_STORE_DOMAIN et SHOPIFY_STOREFRONT_TOKEN doivent être définis dans .env.local"
-  )
+function getClient() {
+  if (_client) return _client
+  const storeDomain = process.env.SHOPIFY_STORE_DOMAIN
+  const storefrontToken = process.env.SHOPIFY_STOREFRONT_TOKEN
+  if (!storeDomain || !storefrontToken) {
+    throw new Error(
+      "[Shopify] SHOPIFY_STORE_DOMAIN et SHOPIFY_STOREFRONT_TOKEN doivent être définis dans l'environnement"
+    )
+  }
+  _client = createStorefrontApiClient({
+    storeDomain: `https://${storeDomain}`,
+    apiVersion: process.env.SHOPIFY_API_VERSION ?? "2025-01",
+    publicAccessToken: storefrontToken,
+  })
+  return _client
 }
-
-const client = createStorefrontApiClient({
-  storeDomain: `https://${storeDomain}`,
-  apiVersion: process.env.SHOPIFY_API_VERSION ?? "2025-01",
-  publicAccessToken: storefrontToken,
-})
 
 // ─── Types domaine ──────────────────────────────────────────────────────────
 
@@ -159,7 +172,7 @@ function mapProduct(node: ProductNode): Product {
 
 /** Récupère le catalogue : titre, description, prix, images, handle, variants. */
 export async function getProducts(first = 50): Promise<Product[]> {
-  const { data, errors } = await client.request<ProductsQueryResult>(PRODUCTS_QUERY, {
+  const { data, errors } = await getClient().request<ProductsQueryResult>(PRODUCTS_QUERY, {
     variables: { first },
   })
   if (errors) {
@@ -172,7 +185,7 @@ export async function getProducts(first = 50): Promise<Product[]> {
 
 /** Récupère un produit par son handle (slug). `null` si introuvable. */
 export async function getProductByHandle(handle: string): Promise<Product | null> {
-  const { data, errors } = await client.request<ProductByHandleQueryResult>(
+  const { data, errors } = await getClient().request<ProductByHandleQueryResult>(
     PRODUCT_BY_HANDLE_QUERY,
     { variables: { handle } }
   )
@@ -323,7 +336,7 @@ function logUserErrors(scope: string, payload: CartMutationPayload): boolean {
 
 /** Crée un panier Shopify vide. */
 export async function cartCreate(): Promise<Cart | null> {
-  const { data, errors } = await client.request<CartCreateResult>(CART_CREATE_MUTATION)
+  const { data, errors } = await getClient().request<CartCreateResult>(CART_CREATE_MUTATION)
   if (errors || !data) {
     console.error("[Shopify] cartCreate:", errors)
     return null
@@ -338,7 +351,7 @@ export async function cartLinesAdd(
   variantId: string,
   quantity: number
 ): Promise<Cart | null> {
-  const { data, errors } = await client.request<CartLinesAddResult>(CART_LINES_ADD_MUTATION, {
+  const { data, errors } = await getClient().request<CartLinesAddResult>(CART_LINES_ADD_MUTATION, {
     variables: { cartId, lines: [{ merchandiseId: variantId, quantity }] },
   })
   if (errors || !data) {
@@ -355,7 +368,7 @@ export async function cartLinesUpdate(
   lineId: string,
   quantity: number
 ): Promise<Cart | null> {
-  const { data, errors } = await client.request<CartLinesUpdateResult>(CART_LINES_UPDATE_MUTATION, {
+  const { data, errors } = await getClient().request<CartLinesUpdateResult>(CART_LINES_UPDATE_MUTATION, {
     variables: { cartId, lines: [{ id: lineId, quantity }] },
   })
   if (errors || !data) {
@@ -368,7 +381,7 @@ export async function cartLinesUpdate(
 
 /** Retire une ligne du panier. */
 export async function cartLinesRemove(cartId: string, lineId: string): Promise<Cart | null> {
-  const { data, errors } = await client.request<CartLinesRemoveResult>(CART_LINES_REMOVE_MUTATION, {
+  const { data, errors } = await getClient().request<CartLinesRemoveResult>(CART_LINES_REMOVE_MUTATION, {
     variables: { cartId, lineIds: [lineId] },
   })
   if (errors || !data) {
@@ -381,7 +394,7 @@ export async function cartLinesRemove(cartId: string, lineId: string): Promise<C
 
 /** Récupère un panier par ID. `null` si expiré / introuvable. */
 export async function getCart(cartId: string): Promise<Cart | null> {
-  const { data, errors } = await client.request<CartQueryResult>(GET_CART_QUERY, {
+  const { data, errors } = await getClient().request<CartQueryResult>(GET_CART_QUERY, {
     variables: { cartId },
   })
   if (errors || !data) {
