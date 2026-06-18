@@ -3,7 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getAllProducts, getProduct, formatPrice } from "@/lib/products"
-import { getRecommendations } from "@/lib/recommendations"
+import { getRecommendations, getCode } from "@/lib/recommendations"
+import { getInspirationByCode } from "@/lib/search-index"
 import { AddToCart } from "@/components/add-to-cart"
 import { ProductAssurance } from "@/components/product-assurance"
 import { CrossSell } from "@/components/cross-sell"
@@ -48,6 +49,11 @@ export default async function ProduitPage({ params }: PageProps) {
   const price = product.priceRange.minVariantPrice
   const img = product.featuredImage
 
+  // Inspiration affichée (décision juridique) : code interne → lookup dataset
+  // server-only. Affichage seulement — aucune URL/metadata/schema impacté.
+  const code = getCode(product.title)
+  const entry = code ? getInspirationByCode(code) : null
+
   // Recos cross-sell calculées au build (SSG) : même catégorie puis best-sellers.
   const allProducts = await getAllProducts()
   const recommendations = getRecommendations(product, allProducts)
@@ -76,9 +82,23 @@ export default async function ProduitPage({ params }: PageProps) {
 
         <div className="flex flex-col gap-5">
           <h1 className="font-serif text-3xl font-medium text-[#3A2230]">{product.title}</h1>
+          {entry && (
+            <p className="text-base text-[#3A2230]/75">
+              Similaire à{" "}
+              <span className="font-medium text-[#3A2230]">{entry.inspiration.name}</span>
+            </p>
+          )}
           <p className="text-2xl font-semibold text-[#3A2230]">
             {formatPrice(price.amount, price.currencyCode)}
           </p>
+          {entry?.notes && (
+            <div className="rounded-2xl border border-[#3A2230]/10 bg-white/40 p-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#3A2230]/45">
+                Notes olfactives
+              </h2>
+              <p className="mt-1 text-sm text-[#3A2230]/80">{entry.notes}</p>
+            </div>
+          )}
 
           <AddToCart variants={product.variants} />
 

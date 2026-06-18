@@ -1,5 +1,6 @@
 import "server-only"
 import { createStorefrontApiClient } from "@shopify/storefront-api-client"
+import { getCode } from "@/lib/recommendations"
 
 /**
  * Client Storefront GraphQL.
@@ -194,6 +195,33 @@ export async function getProductByHandle(handle: string): Promise<Product | null
     return null
   }
   return data?.product ? mapProduct(data.product) : null
+}
+
+// ─── Mapping code interne → handle (server-only — pour la recherche) ─────────
+
+/**
+ * Table `code → handle` du catalogue interne (ex. "H06" → "parfum-inspire-a-allure").
+ *
+ * Construite depuis les titres Shopify (« Parfum - H06 | … ») via `getCode()`.
+ * Sert à relier un résultat de recherche (dataset curé, indexé par code) à la
+ * fiche PDP EXISTANTE `/produit/[handle]`, sans jamais utiliser le `handle_url`
+ * du dataset (ancien domaine, non fiable). Mémoïsée au niveau module : un seul
+ * appel Storefront par process (le catalogue bouge rarement).
+ */
+let _codeToHandle: Promise<Map<string, string>> | null = null
+
+export function getCodeToHandleMap(): Promise<Map<string, string>> {
+  if (_codeToHandle) return _codeToHandle
+  _codeToHandle = (async () => {
+    const products = await getProducts(250)
+    const map = new Map<string, string>()
+    for (const p of products) {
+      const code = getCode(p.title)
+      if (code) map.set(code, p.handle)
+    }
+    return map
+  })()
+  return _codeToHandle
 }
 
 // ─── Panier (Storefront Cart API — checkoutCreate déprécié non utilisé) ──────

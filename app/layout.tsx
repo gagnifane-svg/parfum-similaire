@@ -5,6 +5,7 @@ import "./globals.css"
 import { CartProvider } from "@/contexts/cart-context"
 import { CartDrawer } from "@/components/cart-drawer"
 import { CartButton } from "@/components/cart-button"
+import { SearchBox } from "@/components/search-box"
 import { CookieBanner } from "@/components/cookie-banner"
 import { EmailCapturePopup } from "@/components/email-capture-popup"
 
@@ -62,16 +63,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="backdrop" aria-hidden="true" />
         <CartProvider>
           <header className="sticky top-3 z-30 px-4 pt-3">
-            <div className="glass glass--refract mx-auto flex max-w-3xl items-center justify-between gap-4 rounded-full px-5 py-3">
-              <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#3A2230]">
-                Parfum&nbsp;Similaire
-              </Link>
-              <nav className="flex items-center gap-4 text-sm text-[#3A2230]/70">
-                <Link href="/produits" className="rounded-full px-3 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230]">
-                  Collection
+            <div className="glass glass--refract mx-auto flex max-w-3xl flex-col gap-3 rounded-3xl px-5 py-3">
+              {/* Rangée 1 : barre de recherche pleine largeur (avant Collection dans le DOM). */}
+              <SearchBox />
+              {/* Rangée 2 : logo à gauche, liens + panier à droite. */}
+              <div className="flex items-center justify-between gap-4">
+                <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#3A2230]">
+                  Parfum&nbsp;Similaire
                 </Link>
-                <CartButton />
-              </nav>
+                <nav className="flex items-center gap-4 text-sm text-[#3A2230]/70">
+                  <Link href="/produits" className="rounded-full px-3 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230]">
+                    Collection
+                  </Link>
+                  <CartButton />
+                </nav>
+              </div>
             </div>
           </header>
 
