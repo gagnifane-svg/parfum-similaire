@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { getAllProducts, getTopProducts } from "@/lib/products"
 import { toShowcaseItem } from "@/lib/showcase"
 import { HeroCarousel } from "@/components/hero-carousel"
-import { Decor } from "@/components/decor"
 import { ProductGrid } from "@/components/product-grid"
 import { HowItWorks } from "@/components/how-it-works"
 import { ConceptSection } from "@/components/concept-section"
@@ -52,21 +52,42 @@ export default async function HomePage() {
         <HeroCarousel items={slides} />
       </section>
 
-      {/* Quiz : l'entrée la plus simple quand on ne sait pas quoi choisir parmi 146 parfums. */}
-      <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/60 bg-gradient-to-br from-[#FDEEF3] to-[#F6CBD9] p-7 sm:p-10">
-        <Decor kind="petales" count={9} />
-        <div className="relative flex flex-col items-start gap-3">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">Trois questions</p>
-          <h2 className="font-serif text-2xl font-medium text-[#3A2230] sm:text-4xl">Trouvez votre parfum</h2>
-          <p className="max-w-md text-sm leading-relaxed text-[#3A2230]/80">
-            Pour qui, pour quel moment, avec quelle attitude : nous vous proposons trois parfums de la collection.
+      {/* Deux portes d'entrée sur la photo de la collection : le quiz ou la collection. */}
+      <section className="relative isolate min-h-[27rem] overflow-hidden rounded-[2rem] border border-white/40 shadow-[0_20px_60px_-25px_rgba(58,34,48,0.35)] sm:min-h-[22rem]">
+        <Image
+          src="/hero-flacons.jpg"
+          alt="Collection Parfum Similaire — flacons F01, F03, M01, F04 et F05"
+          fill
+          sizes="(max-width: 1024px) 100vw, 1152px"
+          className="-z-10 object-cover object-center"
+        />
+        {/* Voile : du haut en mobile, de la gauche sur grand écran, pour la lisibilité. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-[#fffbfd]/95 via-[#fffbfd]/55 to-transparent sm:bg-gradient-to-r sm:from-[#fffbfd]/95 sm:via-[#fffbfd]/70 sm:to-transparent"
+        />
+        <div className="flex max-w-lg flex-col items-start gap-3 p-7 sm:p-12">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">{products.length} parfums · Fabriqué en France</p>
+          <h2 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-4xl">
+            Trouvez votre parfum
+          </h2>
+          <p className="text-sm leading-relaxed text-[#3A2230]/85">
+            Trois questions pour être guidé, ou toute la collection pour flâner.
           </p>
-          <Link
-            href="/quiz"
-            className="mt-1 inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#3A2230] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-          >
-            Commencer le quiz
-          </Link>
+          <div className="mt-1 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Link
+              href="/quiz"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full bg-[#3A2230] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              Trouver mon parfum
+            </Link>
+            <Link
+              href="/produits"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full bg-[#C76B86] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              Découvrir la collection
+            </Link>
+          </div>
         </div>
       </section>
 
