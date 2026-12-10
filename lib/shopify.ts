@@ -12,18 +12,50 @@ import { createStorefrontApiClient } from "@shopify/storefront-api-client"
 
 const storeDomain = process.env.SHOPIFY_STORE_DOMAIN
 const storefrontToken = process.env.SHOPIFY_STOREFRONT_TOKEN
+const apiVersion = process.env.SHOPIFY_API_VERSION ?? "2026-01"
 
-if (!storeDomain || !storefrontToken) {
-  throw new Error(
-    "[Shopify] SHOPIFY_STORE_DOMAIN et SHOPIFY_STOREFRONT_TOKEN doivent être définis dans .env.local"
-  )
+if (!storeDomain) {
+  throw new Error("[Shopify] SHOPIFY_STORE_DOMAIN doit être défini (Vercel ou .env.local)")
 }
 
-const client = createStorefrontApiClient({
-  storeDomain: `https://${storeDomain}`,
-  apiVersion: process.env.SHOPIFY_API_VERSION ?? "2025-01",
-  publicAccessToken: storefrontToken,
-})
+type StorefrontResponse<T> = { data?: T; errors?: unknown }
+type StorefrontClient = {
+  request<T>(query: string, options?: { variables?: Record<string, unknown> }): Promise<StorefrontResponse<T>>
+}
+
+/**
+ * Accès sans clé à la Storefront API (catalogue et panier publics).
+ * Sert quand SHOPIFY_STOREFRONT_TOKEN n'est pas fourni à l'environnement — c'est le
+ * cas des préversions Vercel, où la clé n'est enregistrée que pour la production.
+ * Sans ce repli, toute préversion échouait à la compilation.
+ */
+function createTokenlessClient(domain: string): StorefrontClient {
+  const endpoint = `https://${domain}/api/${apiVersion}/graphql.json`
+  return {
+    async request<T>(query: string, options?: { variables?: Record<string, unknown> }) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ query, variables: options?.variables ?? {} }),
+        })
+        if (!res.ok) return { errors: `HTTP ${res.status}` }
+        const json = (await res.json()) as StorefrontResponse<T>
+        return { data: json.data, errors: json.errors }
+      } catch (err) {
+        return { errors: err }
+      }
+    },
+  }
+}
+
+const client: StorefrontClient = storefrontToken
+  ? (createStorefrontApiClient({
+      storeDomain: `https://${storeDomain}`,
+      apiVersion,
+      publicAccessToken: storefrontToken,
+    }) as unknown as StorefrontClient)
+  : createTokenlessClient(storeDomain)
 
 // ─── Types domaine ──────────────────────────────────────────────────────────
 
