@@ -14,16 +14,19 @@ import { subscribeEmailAction } from "@/app/actions/newsletter"
  * Garde-fous demandés :
  *  - RGPD : opt-in EXPLICITE (case non pré-cochée) + lien politique de confidentialité.
  *    Le double opt-in est géré côté Klaviyo (cf. lib/klaviyo.ts).
- *  - Non agressif : exit-intent desktop / 15 s OU 50 % scroll mobile, UNE seule fois
- *    (localStorage).
+ *  - Non agressif : exit-intent desktop / 30 s OU 60 % scroll mobile, UNE seule fois
+ *    (localStorage), et jamais tant que le bandeau cookies est encore à l'écran
+ *    (deux fenêtres superposées à l'arrivée font fuir sur mobile).
  *  - Non bloquant SEO : composant client rendu après hydratation, absent du HTML
  *    initial (retourne null tant qu'il n'est pas déclenché) → aucun contenu masqué
  *    pour Google, aucun CLS (position fixed hors flux).
  */
 
 const STORAGE_KEY = "ps_email_capture"
-const MOBILE_DELAY_MS = 15_000
-const SCROLL_TRIGGER_RATIO = 0.5
+const MOBILE_DELAY_MS = 30_000
+const SCROLL_TRIGGER_RATIO = 0.6
+// Clé du bandeau cookies (cf. components/cookie-banner.tsx).
+const COOKIE_CONSENT_KEY = "ps-cookie-consent"
 const DISCOUNT_CODE = process.env.NEXT_PUBLIC_WELCOME_DISCOUNT_CODE ?? "BIENVENUE10"
 
 type Status = "idle" | "loading" | "success" | "error"
@@ -49,6 +52,12 @@ export function EmailCapturePopup() {
 
   const trigger = useCallback(() => {
     if (shownRef.current) return
+    // Le visiteur n'a pas encore répondu au bandeau cookies : on attend.
+    try {
+      if (!localStorage.getItem(COOKIE_CONSENT_KEY)) return
+    } catch {
+      /* localStorage indispo : on laisse passer */
+    }
     shownRef.current = true
     setOpen(true)
   }, [])
@@ -79,7 +88,7 @@ export function EmailCapturePopup() {
       document.addEventListener("mouseout", onMouseOut)
       cleanups.push(() => document.removeEventListener("mouseout", onMouseOut))
     } else {
-      // Mobile : 15 s OU 50 % de scroll, au premier des deux.
+      // Mobile : 30 s OU 60 % de scroll, au premier des deux.
       const timer = window.setTimeout(trigger, MOBILE_DELAY_MS)
       cleanups.push(() => window.clearTimeout(timer))
 

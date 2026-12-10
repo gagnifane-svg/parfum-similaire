@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { getAllProducts } from "@/lib/products"
@@ -8,6 +9,8 @@ import { CreatorVideosSection } from "@/components/creator-videos-section"
 import { CREATOR_VIDEOS } from "@/lib/creator-videos"
 import { ReassuranceBar } from "@/components/reassurance-bar"
 import { ProductRail } from "@/components/product-rail"
+
+export const metadata: Metadata = { alternates: { canonical: "/" } }
 
 // Revalidation ISR : le catalogue Shopify est rafraîchi au plus toutes les 10 min.
 export const revalidate = 600
