@@ -29,9 +29,12 @@ const SCROLL_TRIGGER_RATIO = 0.6
 const COOKIE_CONSENT_KEY = "ps-cookie-consent"
 const DISCOUNT_CODE = process.env.NEXT_PUBLIC_WELCOME_DISCOUNT_CODE ?? "BIENVENUE10"
 
+/** Événement pour ouvrir le pop-up à la demande (ex. fin du quiz). */
+export const EMAIL_CAPTURE_OPEN_EVENT = "ps-open-email-capture"
+
 type Status = "idle" | "loading" | "success" | "error"
 
-export function EmailCapturePopup() {
+export function EmailCapturePopup({ enabled = true }: { enabled?: boolean }) {
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState("")
   const [consent, setConsent] = useState(false)
@@ -67,8 +70,23 @@ export function EmailCapturePopup() {
     markSeen() // « affiché une seule fois » : on mémorise même un simple refus.
   }, [markSeen])
 
+  // Ouverture à la demande : ne tient compte ni du délai ni du « déjà vu ».
+  useEffect(() => {
+    if (!enabled) return
+    const openNow = () => {
+      shownRef.current = true
+      setStatus("idle")
+      setOpen(true)
+    }
+    window.addEventListener(EMAIL_CAPTURE_OPEN_EVENT, openNow)
+    return () => window.removeEventListener(EMAIL_CAPTURE_OPEN_EVENT, openNow)
+  }, [enabled])
+
   // Mise en place des déclencheurs (une fois, seulement si jamais affiché).
   useEffect(() => {
+    // Inscription non configurée (clés Klaviyo absentes) : on ne propose pas une
+    // offre que le site ne pourrait pas honorer.
+    if (!enabled) return
     let alreadySeen = false
     try {
       alreadySeen = Boolean(localStorage.getItem(STORAGE_KEY))
@@ -101,7 +119,7 @@ export function EmailCapturePopup() {
     }
 
     return () => cleanups.forEach((fn) => fn())
-  }, [trigger])
+  }, [trigger, enabled])
 
   // Accessibilité : focus initial, ESC, et focus trap dans la modale.
   useEffect(() => {
@@ -159,7 +177,7 @@ export function EmailCapturePopup() {
     }
   }
 
-  if (!open) return null
+  if (!open || !enabled) return null
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">

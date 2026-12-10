@@ -172,6 +172,15 @@ const PRODUCTS_QUERY = `#graphql
   }
 `
 
+const BEST_SELLERS_QUERY = `#graphql
+  query GetBestSellers($first: Int!) {
+    products(first: $first, sortKey: BEST_SELLING) {
+      edges { node { ${PRODUCT_FRAGMENT} } }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+`
+
 const PRODUCT_BY_HANDLE_QUERY = `#graphql
   query GetProductByHandle($handle: String!) {
     product(handle: $handle) { ${PRODUCT_FRAGMENT} }
@@ -210,6 +219,18 @@ export async function getProducts(pageSize = 100): Promise<Product[]> {
     after = result.pageInfo.endCursor
   }
   return all
+}
+
+/** Meilleures ventes, dans l'ordre de Shopify (classement réel des ventes). */
+export async function getBestSellers(first = 12): Promise<Product[]> {
+  const { data, errors } = await client.request<ProductsQueryResult>(BEST_SELLERS_QUERY, {
+    variables: { first },
+  })
+  if (errors) {
+    console.error("[Shopify] getBestSellers:", errors)
+    return []
+  }
+  return data?.products.edges.map(({ node }) => mapProduct(node)) ?? []
 }
 
 async function fetchProductsPage(

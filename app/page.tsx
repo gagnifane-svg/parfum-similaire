@@ -1,16 +1,24 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import Image from "next/image"
-import { getAllProducts } from "@/lib/products"
+import Link from "next/link"
+import { getAllProducts, getTopProducts } from "@/lib/products"
+import { toShowcaseItem } from "@/lib/showcase"
+import { HeroCarousel } from "@/components/hero-carousel"
 import { ProductGrid } from "@/components/product-grid"
 import { HowItWorks } from "@/components/how-it-works"
 import { ConceptSection } from "@/components/concept-section"
 import { CreatorVideosSection } from "@/components/creator-videos-section"
 import { CREATOR_VIDEOS } from "@/lib/creator-videos"
 import { ReassuranceBar } from "@/components/reassurance-bar"
-import { ProductRail } from "@/components/product-rail"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
+
+// Règle maison : aucun nom de maison de parfum sur les surfaces mises en avant.
+// Les parfums dont le nom d'usage contient une maison ne passent pas dans le carrousel.
+const HOUSE_NAMES = /\b(dior|chanel|guerlain|herm[eè]s|ysl|saint laurent|lanc[oô]me|givenchy|armani|creed|tom ford|lattafa|mfk|kurkdjian|versace|prada|gucci|boss|paco rabanne|rabanne|cavalli|mugler|kenzo|azzaro|cartier|bulgari|bvlgari|burberry|valentino|diesel|narciso)\b/i
+function hasHouseName(name: string | null): boolean {
+  return name ? HOUSE_NAMES.test(name) : false
+}
 
 // Revalidation ISR : le catalogue Shopify est rafraîchi au plus toutes les 10 min.
 export const revalidate = 600
@@ -19,51 +27,69 @@ export default async function HomePage() {
   const products = await getAllProducts()
   const featured = products.slice(0, 8)
 
+  // Carrousel : les meilleures ventes réelles (classement Shopify), achetables et
+  // avec un code produit. Si Shopify ne renvoie rien, on retombe sur le catalogue.
+  const top = await getTopProducts(12)
+  const source = top.length > 0 ? top : products
+  const slides = source
+    .map(toShowcaseItem)
+    .filter((item) => item.available && item.code && item.image && !hasHouseName(item.name))
+    .slice(0, 6)
+
   return (
-    <div className="flex flex-col gap-14">
-      {/* Héros : couverture flacons, entièrement cliquable vers la collection.
-          Le texte est posé sur la zone calme (haut en mobile, colonne gauche en desktop)
-          avec un voile crème discret pour la lisibilité — jamais en plein sur les flacons. */}
-      <section>
-        <Link
-          href="/produits"
-          aria-label="Découvrir la collection"
-          className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-white/40 shadow-[0_20px_60px_-25px_rgba(58,34,48,0.35)] sm:aspect-[16/9] lg:aspect-[1600/533]"
-        >
-          <Image
-            src="/hero-flacons.jpg"
-            alt="Collection Parfum Similaire — flacons F01, F03, M01, F04 et F05"
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 1152px"
-            className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
-          />
-          {/* Voile : du haut en mobile, de la gauche en desktop. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[#fffbfd]/90 via-[#fffbfd]/35 to-transparent sm:bg-gradient-to-r sm:from-[#fffbfd]/85 sm:via-[#fffbfd]/25 sm:to-transparent"
-          />
-          <div className="absolute inset-0 flex flex-col items-start justify-start p-6 sm:justify-center sm:p-10 lg:p-14">
-            <div className="max-w-[15rem] sm:max-w-sm">
-              <p className="mb-3 text-[10px] uppercase tracking-[0.18em] text-[#C76B86] sm:text-xs sm:tracking-[0.3em]">
-                Parfumerie d&apos;inspiration · Profils olfactifs
-              </p>
-              <h1 className="font-serif text-[1.9rem] font-medium leading-tight text-[#3A2230] sm:text-5xl">
-                La même signature.
-                <br />
-                <em className="italic">Pas le même prix.</em>
-              </h1>
-              <span className="mt-6 inline-block rounded-full bg-[#C76B86] px-7 py-3 text-sm font-semibold text-white transition group-hover:opacity-90">
-                Découvrir la collection
-              </span>
-            </div>
-          </div>
-        </Link>
+    <div className="-mt-4 flex flex-col gap-14 sm:mt-0">
+      {/* Accroche + carrousel des meilleures ventes : chaque parfum a sa couleur,
+          son code en filigrane et son décor animé. */}
+      <section className="flex flex-col gap-5">
+        <div className="px-1">
+          <p className="mb-2 hidden text-xs uppercase tracking-[0.3em] text-[#C76B86] sm:block">
+            Parfumerie d&apos;inspiration · Fabriqué en France
+          </p>
+          <h1 className="font-serif text-[1.6rem] font-medium leading-tight text-[#3A2230] sm:text-5xl">
+            La même signature. <em className="italic">Pas le même prix.</em>
+          </h1>
+        </div>
+        <HeroCarousel items={slides} />
       </section>
 
-      {/* Rail best-sellers défilable (swipe mobile + flèches desktop), juste sous le hero
-          pour ne pas dégrader le LCP. Cartes Option A : code + prix, jamais de marque. */}
-      <ProductRail />
+      {/* Deux portes d'entrée sur la photo de la collection : le quiz ou la collection. */}
+      <section className="relative isolate min-h-[27rem] overflow-hidden rounded-[2rem] border border-white/40 shadow-[0_20px_60px_-25px_rgba(58,34,48,0.35)] sm:min-h-[22rem]">
+        <Image
+          src="/hero-flacons.jpg"
+          alt="Collection Parfum Similaire — flacons F01, F03, M01, F04 et F05"
+          fill
+          sizes="(max-width: 1024px) 100vw, 1152px"
+          className="-z-10 object-cover object-center"
+        />
+        {/* Voile : du haut en mobile, de la gauche sur grand écran, pour la lisibilité. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-[#fffbfd]/95 via-[#fffbfd]/55 to-transparent sm:bg-gradient-to-r sm:from-[#fffbfd]/95 sm:via-[#fffbfd]/70 sm:to-transparent"
+        />
+        <div className="flex max-w-lg flex-col items-start gap-3 p-7 sm:p-12">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">{products.length} parfums · Fabriqué en France</p>
+          <h2 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-4xl">
+            Trouvez votre parfum
+          </h2>
+          <p className="text-sm leading-relaxed text-[#3A2230]/85">
+            Trois questions pour être guidé, ou toute la collection pour flâner.
+          </p>
+          <div className="mt-1 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Link
+              href="/quiz"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full bg-[#3A2230] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              Trouver mon parfum
+            </Link>
+            <Link
+              href="/produits"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full bg-[#C76B86] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              Découvrir la collection
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Barre réassurance unique (fusion ex-TrustBar) — sous le hero. */}
       <ReassuranceBar />

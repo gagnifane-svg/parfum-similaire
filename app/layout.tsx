@@ -10,6 +10,7 @@ import { EmailCapturePopup } from "@/components/email-capture-popup"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { SITE_URL } from "@/lib/site"
+import { isNewsletterEnabled } from "@/lib/newsletter"
 
 // Polices chargées via next/font (auto-host, pas de FOUT, pas de <link> Google).
 const fraunces = Fraunces({
@@ -59,13 +60,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="backdrop" aria-hidden="true" />
         <CartProvider>
           <header className="sticky top-3 z-30 px-4 pt-3">
-            <div className="glass glass--refract mx-auto flex max-w-3xl items-center justify-between gap-4 rounded-full px-5 py-3">
+            <div className="glass glass--refract mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full px-4 py-3 sm:gap-4 sm:px-5">
               <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#3A2230]">
                 Parfum&nbsp;Similaire
               </Link>
-              <nav className="flex items-center gap-4 text-sm text-[#3A2230]/70">
-                <Link href="/produits" className="rounded-full px-3 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230]">
+              <nav className="flex items-center gap-1 text-sm text-[#3A2230]/70 sm:gap-4">
+                <Link href="/produits" className="rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Collection
+                </Link>
+                <Link href="/quiz" className="rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
+                  Quiz
                 </Link>
                 <CartButton />
               </nav>
@@ -78,6 +82,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="mb-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/produits" className="transition hover:text-[#3A2230]">
                 Collection
+              </Link>
+              <Link href="/quiz" className="transition hover:text-[#3A2230]">
+                Trouver mon parfum
               </Link>
               <Link href="/elles-en-parlent" className="transition hover:text-[#3A2230]">
                 Elles en parlent
@@ -111,7 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           <CartDrawer />
           <CookieBanner />
-          <EmailCapturePopup />
+          <EmailCapturePopup enabled={isNewsletterEnabled()} />
         </CartProvider>
         {/* Mesure d'audience Vercel : sans cookie ni donnée personnelle. */}
         <Analytics />
