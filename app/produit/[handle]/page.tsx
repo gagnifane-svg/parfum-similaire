@@ -9,6 +9,8 @@ import { ProductAssurance } from "@/components/product-assurance"
 import { CrossSell } from "@/components/cross-sell"
 import { CreatorVideosSection } from "@/components/creator-videos-section"
 import { CREATOR_VIDEOS } from "@/lib/creator-videos"
+import { AMBIANCES, getAmbiance } from "@/lib/ambiance"
+import { Decor } from "@/components/decor"
 
 export const revalidate = 600
 
@@ -49,6 +51,8 @@ export default async function ProduitPage({ params }: PageProps) {
 
   const price = product.priceRange.minVariantPrice
   const img = product.featuredImage
+  // Habillage de la photo : couleur et décor animé selon les notes du parfum.
+  const ambiance = AMBIANCES[getAmbiance(product.title, product.description)]
 
   // Recos cross-sell calculées au build (SSG) : même catégorie puis best-sellers.
   const allProducts = await getAllProducts()
@@ -61,14 +65,18 @@ export default async function ProduitPage({ params }: PageProps) {
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-3xl border border-[#3A2230]/10 bg-[#FDEFF4]">
+        <div
+          className="sheen relative isolate aspect-square overflow-hidden rounded-3xl border border-white/60"
+          style={{ background: `linear-gradient(160deg, ${ambiance.from}, ${ambiance.to})` }}
+        >
+          <Decor kind={ambiance.decor} />
           {img ? (
             <Image
               src={img.url}
               alt={img.altText ?? product.title}
               fill
               priority
-              className="object-contain p-10"
+              className="bottle-float bottle-cutout object-contain"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           ) : (

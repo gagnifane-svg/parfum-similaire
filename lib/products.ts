@@ -1,6 +1,6 @@
 import "server-only"
 import { cache } from "react"
-import { getProducts, getProductByHandle, type Product } from "@/lib/shopify"
+import { getProducts, getProductByHandle, getBestSellers, type Product } from "@/lib/shopify"
 
 /**
  * Source produits du site.
@@ -20,4 +20,8 @@ export const getAllProducts = cache(async (): Promise<Product[]> => {
 
 export const getProduct = cache(async (handle: string): Promise<Product | null> => {
   return getProductByHandle(handle)
+})
+
+export const getTopProducts = cache(async (limit = 12): Promise<Product[]> => {
+  return getBestSellers(limit)
 })
