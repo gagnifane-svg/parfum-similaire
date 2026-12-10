@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { redirect } from "next/navigation"
 import { getAllProducts, getProduct, formatPrice } from "@/lib/products"
 import { getRecommendations } from "@/lib/recommendations"
 import { AddToCart } from "@/components/add-to-cart"
@@ -43,7 +43,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProduitPage({ params }: PageProps) {
   const { handle } = await params
   const product = await getProduct(handle)
-  if (!product) notFound()
+  // Fiche retirée du catalogue (ancien lien Google, favori) : on renvoie vers la
+  // collection plutôt que d'afficher une page d'erreur.
+  if (!product) redirect("/produits")
 
   const price = product.priceRange.minVariantPrice
   const img = product.featuredImage

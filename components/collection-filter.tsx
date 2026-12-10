@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { Search, X } from "lucide-react"
 import type { Product } from "@/lib/shopify"
 import { getCategory, type Category } from "@/lib/category"
 import { ProductGrid } from "@/components/product-grid"
@@ -16,27 +17,91 @@ const TABS: { value: Filter; label: string }[] = [
   { value: "mixte", label: "Mixte" },
 ]
 
+// Nombre de fiches affichées d'emblée, puis par clic sur « Voir plus » :
+// évite 146 cartes (36 écrans de défilement) sur mobile.
+const PAGE_SIZE = 24
+
+/** Minuscules sans accents, pour une recherche tolérante (« lempicka », « Rouge »…). */
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+}
+
+function isFilter(value: string | null): value is Filter {
+  return value === "all" || value === "homme" || value === "femme" || value === "mixte"
+}
+
 export function CollectionFilter({ products }: { products: Product[] }) {
   const [filter, setFilter] = useState<Filter>("all")
+  const [query, setQuery] = useState("")
+  const [visible, setVisible] = useState(PAGE_SIZE)
 
-  // Catégorie calculée une seule fois pour toute la liste (pas d'appel réseau).
-  const withCategory = useMemo(
-    () => products.map((p) => ({ product: p, category: getCategory(p.title) })),
+  // Les anciennes adresses (/collections/femme…) arrivent ici avec ?genre=femme,
+  // et la recherche peut être pré-remplie avec ?q=…
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const genre = params.get("genre")
+    if (isFilter(genre)) setFilter(genre)
+    const q = params.get("q")
+    if (q) setQuery(q)
+  }, [])
+
+  // Catégorie et texte de recherche calculés une seule fois (pas d'appel réseau).
+  // Les produits épuisés passent en fin de liste : on ne montre pas une rupture en premier.
+  const indexed = useMemo(
+    () =>
+      products
+        .map((p) => ({ product: p, category: getCategory(p.title), text: normalize(p.title) }))
+        .sort((a, b) => Number(b.product.availableForSale) - Number(a.product.availableForSale)),
     [products]
   )
 
-  const filtered = useMemo(
-    () =>
-      filter === "all"
-        ? withCategory.map((x) => x.product)
-        : withCategory.filter((x) => x.category === filter).map((x) => x.product),
-    [withCategory, filter]
-  )
+  const filtered = useMemo(() => {
+    const q = normalize(query.trim())
+    return indexed
+      // Une recherche porte sur toute la collection, quel que soit l'onglet actif :
+      // « rouge » doit trouver un parfum homme même depuis l'onglet Femme.
+      .filter((x) => (q ? x.text.includes(q) : filter === "all" || x.category === filter))
+      .map((x) => x.product)
+  }, [indexed, filter, query])
+
+  // Tout changement de filtre ou de recherche repart du début de la liste.
+  useEffect(() => {
+    setVisible(PAGE_SIZE)
+  }, [filter, query])
 
   const count = filtered.length
+  const shown = filtered.slice(0, visible)
+  const remaining = count - shown.length
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
+      <label className="glass flex items-center gap-3 rounded-full px-4 py-2.5">
+        <Search className="h-4 w-4 shrink-0 text-[#3A2230]/50" aria-hidden="true" />
+        <span className="sr-only">Rechercher un parfum</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Rechercher un parfum ou un code (H14, Rouge…)"
+          className="w-full bg-transparent text-[15px] text-[#3A2230] placeholder:text-[#3A2230]/45 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          enterKeyHint="search"
+          autoComplete="off"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Effacer la recherche"
+            className="rounded-full p-1 text-[#3A2230]/50 transition hover:text-[#3A2230]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </label>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Barre de filtres — verre, pills rosées, cohérente avec .fam-btn des maquettes.
             flex-wrap garantit la lisibilité dès 390px sans scroll horizontal. */}
@@ -46,14 +111,17 @@ export function CollectionFilter({ products }: { products: Product[] }) {
           className="glass inline-flex max-w-full flex-wrap gap-1.5 self-start rounded-full p-1.5"
         >
           {TABS.map((tab) => {
-            const active = filter === tab.value
+            const active = !query.trim() && filter === tab.value
             return (
               <button
                 key={tab.value}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setFilter(tab.value)}
+                onClick={() => {
+                  setQuery("")
+                  setFilter(tab.value)
+                }}
                 className={[
                   "rounded-full px-4 py-2 text-[13px] font-medium transition",
                   active
@@ -72,7 +140,23 @@ export function CollectionFilter({ products }: { products: Product[] }) {
         </p>
       </div>
 
-      <ProductGrid products={filtered} />
+      {count === 0 ? (
+        <p className="rounded-3xl border border-[#3A2230]/10 bg-white/50 px-5 py-8 text-center text-sm text-[#3A2230]/70">
+          Aucun parfum ne correspond à cette recherche. Essayez un autre nom ou un code (H14, F05…).
+        </p>
+      ) : (
+        <ProductGrid products={shown} />
+      )}
+
+      {remaining > 0 && (
+        <button
+          type="button"
+          onClick={() => setVisible((v) => v + PAGE_SIZE)}
+          className="mx-auto rounded-full border border-[#3A2230]/20 bg-white/60 px-6 py-3 text-sm font-semibold text-[#3A2230] transition hover:bg-white"
+        >
+          Voir plus de parfums ({remaining} restant{remaining > 1 ? "s" : ""})
+        </button>
+      )}
     </div>
   )
 }

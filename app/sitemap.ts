@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
+import { SITE_URL } from "@/lib/site"
 import { getAllProducts } from "@/lib/products"
 
-const SITE_URL = "https://parfum-similaire.com"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getAllProducts()

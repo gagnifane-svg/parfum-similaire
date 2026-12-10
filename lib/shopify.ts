@@ -12,18 +12,50 @@ import { createStorefrontApiClient } from "@shopify/storefront-api-client"
 
 const storeDomain = process.env.SHOPIFY_STORE_DOMAIN
 const storefrontToken = process.env.SHOPIFY_STOREFRONT_TOKEN
+const apiVersion = process.env.SHOPIFY_API_VERSION ?? "2026-01"
 
-if (!storeDomain || !storefrontToken) {
-  throw new Error(
-    "[Shopify] SHOPIFY_STORE_DOMAIN et SHOPIFY_STOREFRONT_TOKEN doivent être définis dans .env.local"
-  )
+if (!storeDomain) {
+  throw new Error("[Shopify] SHOPIFY_STORE_DOMAIN doit être défini (Vercel ou .env.local)")
 }
 
-const client = createStorefrontApiClient({
-  storeDomain: `https://${storeDomain}`,
-  apiVersion: process.env.SHOPIFY_API_VERSION ?? "2025-01",
-  publicAccessToken: storefrontToken,
-})
+type StorefrontResponse<T> = { data?: T; errors?: unknown }
+type StorefrontClient = {
+  request<T>(query: string, options?: { variables?: Record<string, unknown> }): Promise<StorefrontResponse<T>>
+}
+
+/**
+ * Accès sans clé à la Storefront API (catalogue et panier publics).
+ * Sert quand SHOPIFY_STOREFRONT_TOKEN n'est pas fourni à l'environnement — c'est le
+ * cas des préversions Vercel, où la clé n'est enregistrée que pour la production.
+ * Sans ce repli, toute préversion échouait à la compilation.
+ */
+function createTokenlessClient(domain: string): StorefrontClient {
+  const endpoint = `https://${domain}/api/${apiVersion}/graphql.json`
+  return {
+    async request<T>(query: string, options?: { variables?: Record<string, unknown> }) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ query, variables: options?.variables ?? {} }),
+        })
+        if (!res.ok) return { errors: `HTTP ${res.status}` }
+        const json = (await res.json()) as StorefrontResponse<T>
+        return { data: json.data, errors: json.errors }
+      } catch (err) {
+        return { errors: err }
+      }
+    },
+  }
+}
+
+const client: StorefrontClient = storefrontToken
+  ? (createStorefrontApiClient({
+      storeDomain: `https://${storeDomain}`,
+      apiVersion,
+      publicAccessToken: storefrontToken,
+    }) as unknown as StorefrontClient)
+  : createTokenlessClient(storeDomain)
 
 // ─── Types domaine ──────────────────────────────────────────────────────────
 
@@ -92,7 +124,10 @@ type ProductNode = {
 }
 
 type ProductsQueryResult = {
-  products: { edges: Array<{ node: ProductNode }> }
+  products: {
+    edges: Array<{ node: ProductNode }>
+    pageInfo: { hasNextPage: boolean; endCursor: string | null }
+  }
 }
 
 type ProductByHandleQueryResult = {
@@ -129,9 +164,10 @@ const PRODUCT_FRAGMENT = `
 `
 
 const PRODUCTS_QUERY = `#graphql
-  query GetProducts($first: Int!) {
-    products(first: $first) {
+  query GetProducts($first: Int!, $after: String) {
+    products(first: $first, after: $after) {
       edges { node { ${PRODUCT_FRAGMENT} } }
+      pageInfo { hasNextPage endCursor }
     }
   }
 `
@@ -157,17 +193,37 @@ function mapProduct(node: ProductNode): Product {
   }
 }
 
-/** Récupère le catalogue : titre, description, prix, images, handle, variants. */
-export async function getProducts(first = 50): Promise<Product[]> {
+/**
+ * Récupère TOUT le catalogue (titre, description, prix, images, handle, variants).
+ * La Storefront API pagine : on enchaîne les pages jusqu'à la dernière, sinon la
+ * collection, le sitemap et les recommandations sont tronqués aux 50 premiers produits.
+ */
+export async function getProducts(pageSize = 100): Promise<Product[]> {
+  const all: Product[] = []
+  let after: string | null = null
+  // Garde-fou : 20 pages max (2 000 produits) pour ne jamais boucler sans fin.
+  for (let page = 0; page < 20; page++) {
+    const result: ProductsQueryResult["products"] | null = await fetchProductsPage(pageSize, after)
+    if (!result) break
+    all.push(...result.edges.map(({ node }) => mapProduct(node)))
+    if (!result.pageInfo.hasNextPage) break
+    after = result.pageInfo.endCursor
+  }
+  return all
+}
+
+async function fetchProductsPage(
+  first: number,
+  after: string | null
+): Promise<ProductsQueryResult["products"] | null> {
   const { data, errors } = await client.request<ProductsQueryResult>(PRODUCTS_QUERY, {
-    variables: { first },
+    variables: { first, after },
   })
   if (errors) {
     console.error("[Shopify] getProducts:", errors)
-    return []
+    return null
   }
-  if (!data) return []
-  return data.products.edges.map(({ node }) => mapProduct(node))
+  return data?.products ?? null
 }
 
 /** Récupère un produit par son handle (slug). `null` si introuvable. */

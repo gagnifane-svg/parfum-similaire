@@ -7,6 +7,9 @@ import { CartDrawer } from "@/components/cart-drawer"
 import { CartButton } from "@/components/cart-button"
 import { CookieBanner } from "@/components/cookie-banner"
 import { EmailCapturePopup } from "@/components/email-capture-popup"
+import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
+import { SITE_URL } from "@/lib/site"
 
 // Polices chargées via next/font (auto-host, pas de FOUT, pas de <link> Google).
 const fraunces = Fraunces({
@@ -24,7 +27,6 @@ const inter = Inter({
   display: "swap",
 })
 
-const SITE_URL = "https://parfum-similaire.com"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -111,6 +113,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CookieBanner />
           <EmailCapturePopup />
         </CartProvider>
+        {/* Mesure d'audience Vercel : sans cookie ni donnée personnelle. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )
