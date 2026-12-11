@@ -171,8 +171,8 @@ export function EmailCapturePopup({ enabled = true }: { enabled?: boolean }) {
       setStatus("error")
       setErrorMsg(
         res.error === "invalid_email"
-          ? "Cette adresse email semble invalide."
-          : "Une erreur est survenue. Merci de réessayer."
+          ? "Cette adresse e-mail semble invalide."
+          : "Une erreur est survenue. Nous vous invitons à réessayer."
       )
     }
   }
@@ -243,7 +243,7 @@ export function EmailCapturePopup({ enabled = true }: { enabled?: boolean }) {
 
             <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3" noValidate>
               <label htmlFor="email-capture-input" className="sr-only">
-                Adresse email
+                Adresse e-mail
               </label>
               <input
                 ref={emailRef}

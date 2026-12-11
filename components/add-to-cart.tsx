@@ -35,7 +35,7 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
   const soldOut = !selected?.availableForSale
 
   if (!selected) {
-    return <p className="text-sm text-[#3A2230]/60">Indisponible.</p>
+    return <p className="text-sm text-[#3A2230]/60">Momentanément indisponible.</p>
   }
 
   return (

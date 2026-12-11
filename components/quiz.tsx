@@ -25,12 +25,12 @@ const WHO: Option<Category | "tous">[] = [
   { label: "Pour elle", value: "femme" },
   { label: "Pour lui", value: "homme" },
   { label: "Mixte", hint: "À partager, ou sans étiquette", value: "mixte" },
-  { label: "Peu importe", hint: "Montrez-moi tout", value: "tous" },
+  { label: "Peu importe", hint: "Toute la collection", value: "tous" },
 ]
 
 const MOMENT: Option<Weights>[] = [
   { label: "Une journée de travail", hint: "Net, présent sans s'imposer", value: { fraiche: 3, boisee: 2, florale: 1 } },
-  { label: "Une soirée", hint: "On se souvient de vous", value: { ambree: 3, gourmande: 2, boisee: 1 } },
+  { label: "Une soirée", hint: "Une présence qui marque", value: { ambree: 3, gourmande: 2, boisee: 1 } },
   { label: "Un week-end au grand air", hint: "Léger, vivifiant", value: { fraiche: 3, florale: 2, boisee: 1 } },
   { label: "Un rendez-vous", hint: "Proche, enveloppant", value: { florale: 3, gourmande: 2, ambree: 2 } },
   { label: "Un moment cocon", hint: "Doux, rassurant", value: { gourmande: 3, ambree: 2, florale: 1 } },
@@ -38,10 +38,10 @@ const MOMENT: Option<Weights>[] = [
 
 const ATTITUDE: Option<Weights>[] = [
   { label: "Discrète", hint: "Un sillage près de la peau", value: { fraiche: 2, florale: 2 } },
-  { label: "Affirmée", hint: "Une vraie signature", value: { boisee: 3, ambree: 2 } },
-  { label: "Solaire", hint: "De la lumière, de la bonne humeur", value: { florale: 2, fraiche: 2, gourmande: 1 } },
-  { label: "Mystérieuse", hint: "Profonde, un peu sombre", value: { ambree: 3, boisee: 2 } },
-  { label: "Gourmande", hint: "Du sucre, de la rondeur", value: { gourmande: 4 } },
+  { label: "Affirmée", hint: "Une signature assumée", value: { boisee: 3, ambree: 2 } },
+  { label: "Solaire", hint: "Lumineuse, pleine d'allant", value: { florale: 2, fraiche: 2, gourmande: 1 } },
+  { label: "Mystérieuse", hint: "Profonde, tout en clair-obscur", value: { ambree: 3, boisee: 2 } },
+  { label: "Gourmande", hint: "Douce, tout en rondeur", value: { gourmande: 4 } },
 ]
 
 const STEPS = ["Pour qui ?", "Pour quel moment ?", "Quelle attitude ?"] as const

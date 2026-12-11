@@ -71,7 +71,7 @@ export function CartDrawer() {
               onClick={() => setOpen(false)}
               className="mt-2 rounded-full bg-[#C76B86] px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
             >
-              Voir les produits
+              Découvrir la collection
             </Link>
           </div>
         ) : (

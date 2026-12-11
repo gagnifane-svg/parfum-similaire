@@ -44,7 +44,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         a: "Nos parfums sont fabriqués en France, avec un savoir-faire de parfumerie français. Par respect de la confidentialité de nos partenaires, nous ne communiquons ni le nom du façonnier ni le détail du site de production. Ce qui compte est le résultat : une eau de parfum composée et assemblée en France.",
       },
       {
-        q: "Qu'est-ce que ça change que ce soit fabriqué en France ?",
+        q: "Qu'apporte une fabrication française ?",
         a: "Fabriquer en France implique de respecter le cadre réglementaire européen des cosmétiques, parmi les plus exigeants au monde. Cela permet aussi un contrôle de la composition à chaque étape, en circuit court. Vous payez le parfum et sa fabrication, pas une marque ni une campagne publicitaire.",
       },
     ],
@@ -63,7 +63,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         a: "Non. Nous créons des compositions originales, fabriquées en France, inspirées de grandes familles olfactives — orientale, boisée, florale, fraîche. Elles ne reproduisent aucune formule protégée et ne portent le nom d'aucune marque. C'est une démarche d'inspiration, parfaitement légale, et non une imitation.",
       },
       {
-        q: "C'est quoi un parfum d'inspiration ?",
+        q: "Qu'est-ce qu'un parfum d'inspiration ?",
         a: "Un parfum d'inspiration s'inscrit dans une famille olfactive — par exemple un accord boisé ambré — sans copier une fragrance existante. Le parfumeur compose une création originale qui évoque un univers, pas un produit précis. Vous retrouvez une ambiance olfactive, interprétée à notre façon.",
       },
     ],
