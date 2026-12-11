@@ -12,7 +12,8 @@ export const getAllArticles = cache(async (): Promise<Article[]> => {
     .map((a) => {
       const patches = ARTICLE_PATCHES[a.handle]
       if (!patches) return a
-      return { ...a, contentHtml: patches.reduce((html, [from, to]) => html.replace(from, to), a.contentHtml) }
+      const apply = (text: string) => patches.reduce((out, [from, to]) => out.replace(from, to), text)
+      return { ...a, contentHtml: apply(a.contentHtml), excerpt: a.excerpt ? apply(a.excerpt) : a.excerpt }
     })
 })
 

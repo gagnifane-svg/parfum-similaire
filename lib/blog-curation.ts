@@ -34,7 +34,7 @@ export const HIDDEN_ARTICLES: ReadonlySet<string> = new Set([
 /** Retouches ponctuelles appliquées au texte d'un article (recherche → remplacement). */
 export const ARTICLE_PATCHES: Record<string, [RegExp, string][]> = {
   "comment-faire-tenir-un-parfum-plus-longtemps": [[/un parfum pas cher/gi, "un parfum d'entrée de gamme"]],
-  "les-idees-recues-sur-les-parfums-similaires": [[/Ils ne sont pas des copies, mais des créations inspirées/gi, "Ce sont des créations à part entière, inspirées"]],
+  "les-idees-recues-sur-les-parfums-similaires": [[/Ils ne sont pas des copies,?(?:\s|&nbsp;|<[^>]+>)*mais des créations(?:\s|&nbsp;)+inspirées/gi, "Ce sont des créations à part entière, inspirées"], [/Ils ne sont pas des copies[^.]*\./gi, "Ce sont des créations à part entière."]],
   // Ancienne photo de flacon dans le corps de l'article
   "une-touche-personnelle": [[/<img[^>]*>/gi, ""]],
 }
