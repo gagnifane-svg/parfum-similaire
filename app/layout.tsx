@@ -71,6 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/quiz" className="rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Quiz
                 </Link>
+                <Link href="/blog" className="hidden rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:inline sm:px-3">
+                  Journal
+                </Link>
                 <CartButton />
               </nav>
             </div>
@@ -88,6 +91,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <Link href="/elles-en-parlent" className="transition hover:text-[#3A2230]">
                 Elles en parlent
+              </Link>
+              <Link href="/blog" className="transition hover:text-[#3A2230]">
+                Le journal
               </Link>
               <Link href="/faq" className="transition hover:text-[#3A2230]">
                 FAQ

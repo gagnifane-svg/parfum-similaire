@@ -1,0 +1,54 @@
+import { cache } from "react"
+import { getArticles, type Article } from "@/lib/shopify"
+
+export type { Article }
+
+/** Tous les articles, du plus récent au plus ancien (une seule lecture par rendu). */
+export const getAllArticles = cache(async (): Promise<Article[]> => getArticles())
+
+export async function getArticle(handle: string): Promise<Article | null> {
+  const all = await getAllArticles()
+  return all.find((a) => a.handle === handle) ?? null
+}
+
+/** Les titres saisis tout en capitales sont affichés en casse de phrase. */
+export function displayTitle(title: string): string {
+  const letters = title.replace(/[^A-Za-zÀ-ÿ]/g, "")
+  const isUpper = letters.length > 3 && letters === letters.toUpperCase()
+  if (!isUpper) return title.trim()
+  const lower = title.trim().toLowerCase()
+  return lower.charAt(0).toUpperCase() + lower.slice(1)
+}
+
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso))
+}
+
+export function plainExcerpt(article: Article, max = 150): string {
+  const source = article.excerpt?.trim() || article.contentHtml
+  const text = source
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;|&rsquo;/g, "’")
+    .replace(/&quot;/g, "\"")
+    .replace(/\s+/g, " ")
+    .trim()
+  return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, "")}…` : text
+}
+
+/**
+ * Prépare le HTML d'un article pour le site : les liens internes de l'ancienne
+ * boutique pointent vers les pages du site, les scripts sont retirés.
+ */
+export function prepareArticleHtml(html: string): string {
+  const host = String.raw`https?:\/\/(?:www\.|boutique\.)?parfum-similaire\.com`
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(new RegExp(`href="(?:${host})?\\/blogs\\/[^\\/"]+\\/([^"#?]+)`, "gi"), 'href="/blog/$1')
+    .replace(new RegExp(`href="(?:${host})?\\/(?:collections\\/[^\\/"]+\\/)?products\\/([^"#?]+)`, "gi"), 'href="/produit/$1')
+    .replace(new RegExp(`href="(?:${host})?\\/collections\\/(?:all|frontpage)?"`, "gi"), 'href="/produits"')
+    .replace(new RegExp(`href="${host}\\/?"`, "gi"), 'href="/"')
+    .replace(new RegExp(`href="${host}(\\/[^"]*)"`, "gi"), 'href="$1"')
+}

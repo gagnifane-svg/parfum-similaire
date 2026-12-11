@@ -32,7 +32,9 @@ const nextConfig: NextConfig = {
       { source: "/recherche", destination: "/produits", permanent: false },
 
       // 3. Ce qui vit sur la boutique Shopify : blog, pages, panier, compte, recherche.
-      { source: "/blogs/:path*", destination: `${SHOP_URL}/blogs/:path*`, permanent: true },
+      // Le blog est désormais affiché par le site : les anciennes adresses y renvoient.
+      { source: "/blogs/:blog/:handle", destination: "/blog/:handle", permanent: true },
+      { source: "/blogs/:path*", destination: "/blog", permanent: true },
       { source: "/pages/:path*", destination: `${SHOP_URL}/pages/:path*`, permanent: true },
       { source: "/policies/:path*", destination: `${SHOP_URL}/policies/:path*`, permanent: true },
       { source: "/account/:path*", destination: `${SHOP_URL}/account/:path*`, permanent: false },
