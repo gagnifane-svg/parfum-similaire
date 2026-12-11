@@ -5,8 +5,9 @@
  *   (même adresse, donc même référencement) : c'est le cas des textes réécrits.
  * - Les autres sont de nouveaux articles.
  *
- * Règle éditoriale : vouvoiement, aucun nom de maison ni de parfum, aucun terme
- * de comparaison proscrit. Faits alignés sur la FAQ du site (lib/faq.ts).
+ * Règle éditoriale (11/12/2026) : vouvoiement ; aucun nom de maison de parfum.
+ * Dans le journal, les mots clés « dupe », « dupe parfum », « équivalent » sont
+ * voulus (ils ne figurent pas sur les fiches produit). Faits alignés sur la FAQ.
  */
 export type LocalArticle = {
   handle: string
@@ -20,6 +21,7 @@ export type LocalArticle = {
 
 const quiz = `<a href="/quiz">notre quiz</a>`
 const collection = `<a href="/produits">la collection</a>`
+const dupes = `<a href="/blog/dupe-parfum">notre guide des dupes de parfum</a>`
 
 export const LOCAL_ARTICLES: LocalArticle[] = [
   {
@@ -276,7 +278,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
     cover: "/journal/noel.jpg",
     publishedAt: "2026-12-11T09:00:00Z",
     html: `
-<p>Le parfum reste l'un des cadeaux les plus appréciés, à une condition : qu'il soit porté. Voici comment mettre toutes les chances de votre côté.</p>
+<p>Le parfum reste l'un des cadeaux les plus appréciés, à une condition : qu'il soit porté. Voici comment mettre toutes les chances de votre côté, et comment offrir un beau parfum à Noël sans y laisser tout votre budget grâce aux dupes de parfum.</p>
 <h2>Observez avant de choisir</h2>
 <p>Trois indices suffisent. Le style vestimentaire : classique, décontracté, affirmé. Les odeurs que la personne aime déjà, comme une bougie, un thé ou une crème. Et sa discrétion : quelqu'un de réservé portera rarement un parfum très présent.</p>
 <h2>Les familles qui font presque toujours plaisir</h2>
@@ -287,6 +289,8 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 </ul>
 <h2>Celles qui demandent de bien connaître la personne</h2>
 <p>Les gourmands très sucrés, les cuirs et les notes fumées divisent. Offrez-les seulement si vous savez qu'ils seront aimés.</p>
+<h2>L'idée cadeau maligne : le dupe de son parfum préféré</h2>
+<p>Vous connaissez le parfum qu'elle ou il porte depuis des années ? Offrez-en le dupe : un parfum équivalent, de la même famille olfactive, fabriqué en France, à partir de 11,99 €. Chaque fiche de ${collection} indique à quel parfum la création est similaire, et ${dupes} les classe pour femme, pour homme et mixtes.</p>
 <h2>L'astuce du duo</h2>
 <p>Plutôt qu'un seul grand flacon, offrez deux formats de 30 ml : un parfum de jour et un parfum de soirée. Le cadeau paraît plus généreux et laisse le choix. À partir de 39 € d'achat, la livraison est offerte.</p>
 <h2>Commandez à temps</h2>
@@ -316,26 +320,63 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 <p>Pour en savoir plus, consultez notre <a href="/faq">foire aux questions</a> ou lisez <a href="/blog/l-artisan-parfumeur-par-parfum-similaire">comment naît un parfum, de la formule au flacon</a>.</p>`,
   },
   {
-    handle: "choisir-un-parfum-en-ligne",
-    title: "Choisir un parfum en ligne sans l'essayer",
+    handle: "quel-parfum-offrir",
+    title: "Quel parfum offrir ? Nos idées pour elle, pour lui et à petit prix",
     excerpt:
-      "Lire une fiche, partir de ce que l'on aime, commencer par un petit format : la méthode pour acheter un parfum sur internet en confiance.",
+      "Quel parfum offrir à une femme, à un homme, à une amie ou à ses parents : nos idées par profil et par budget, avec les dupes de parfum les plus demandés.",
     cover: "/journal/enligne.jpg",
     publishedAt: "2026-12-11T10:00:00Z",
     html: `
-<p>Acheter un parfum sans pouvoir le sentir semble risqué. En réalité, avec un peu de méthode, on se trompe moins en ligne qu'en boutique, où l'on finit souvent par choisir dans la précipitation, le nez saturé.</p>
-<h2>Partez de ce que vous aimez déjà</h2>
-<p>Notez les deux ou trois parfums que vous avez le plus portés. Cherchez leurs notes principales : sont-ils floraux, boisés, ambrés, frais ? Vous tenez votre famille olfactive, et donc votre terrain de recherche. Notre guide des <a href="/blog/atelier-des-senteurs">familles olfactives</a> vous y aide.</p>
-<h2>Apprenez à lire une fiche</h2>
-<p>Une bonne fiche parfum détaille les notes de tête, de cœur et de fond. Les notes de tête donnent la première impression, les notes de cœur le caractère, les notes de fond la tenue. Si deux notes de fond sur trois vous plaisent, le parfum a de grandes chances de vous convenir.</p>
-<h2>Fiez-vous aux mots qui décrivent l'effet</h2>
-<p>« Lumineux », « enveloppant », « sec », « poudré », « pétillant » : ces termes en disent parfois plus qu'une liste d'ingrédients. Demandez-vous quelle sensation vous recherchez.</p>
-<h2>Commencez par un petit format</h2>
-<p>Un flacon de 30 ml permet de vivre plusieurs semaines avec un parfum, sur votre peau et dans votre quotidien. C'est le seul véritable essai. Si le parfum vous plaît, vous passerez ensuite au format supérieur.</p>
-<h2>Faites-vous guider</h2>
-<p>${quiz} vous pose trois questions, sur la personne, le moment et l'attitude recherchée, puis propose trois références. C'est le moyen le plus rapide de réduire le choix.</p>
-<h2>Vérifiez les conditions avant de commander</h2>
-<p>Délais, frais de livraison, droit de rétractation : ces informations doivent être faciles à trouver. Chez nous, la livraison est offerte à partir de 39 €, et vous disposez de 14 jours pour vous rétracter tant que le flacon n'a pas été descellé. Tout est détaillé dans notre <a href="/faq">foire aux questions</a>.</p>`,
+<p>Quel parfum offrir quand on ne veut pas se tromper ? La réponse tient en trois questions : à qui, pour quel moment, et avec quel budget. Voici nos idées de parfum à offrir, profil par profil, et pourquoi un dupe de parfum est souvent le meilleur cadeau.</p>
+<h2>Quel parfum offrir à une femme</h2>
+<ul>
+<li><strong>Elle aime l'élégance classique :</strong> un floral lumineux ou un poudré musqué.</li>
+<li><strong>Elle aime les parfums qui se remarquent :</strong> un gourmand vanillé ou un ambré chaud.</li>
+<li><strong>Elle porte peu de parfum :</strong> un frais hespéridé, léger et facile à vivre.</li>
+</ul>
+<p>Voir <a href="/produits?genre=femme">nos parfums pour femme</a>.</p>
+<h2>Quel parfum offrir à un homme</h2>
+<ul>
+<li><strong>Pour tous les jours :</strong> un boisé frais ou un aromatique, net et moderne.</li>
+<li><strong>Pour le soir :</strong> un ambré épicé ou un cuir, plus enveloppant.</li>
+<li><strong>Il ne quitte jamais le même parfum :</strong> offrez-lui son dupe, il le reconnaîtra dès la première vaporisation.</li>
+</ul>
+<p>Voir <a href="/produits?genre=homme">nos parfums pour homme</a>.</p>
+<h2>Quel parfum offrir à une amie, à sa mère, à son père</h2>
+<p>Pour une amie, osez une découverte : un parfum mixte boisé ou un oud doux. Pour vos parents, restez sur ce qu'ils portent déjà : regardez le flacon dans leur salle de bains et choisissez le parfum équivalent dans ${collection}. Chaque fiche indique à quel parfum la création est similaire.</p>
+<h2>Offrir un dupe de parfum : la bonne idée à petit prix</h2>
+<p>Un dupe de parfum est une création de la même famille olfactive qu'un parfum connu, vendue à un prix accessible. Les nôtres sont des eaux de parfum fabriquées en France, à partir de 11,99 € les 30 ml. Pour le prix d'un seul flacon de grande marque, vous offrez trois ou quatre parfums. ${dupes} liste tous nos dupes, pour femme, pour homme et mixtes.</p>
+<h2>Quel budget prévoir</h2>
+<ul>
+<li><strong>Petit cadeau :</strong> un flacon de 30 ml, parfait pour une première découverte.</li>
+<li><strong>Cadeau généreux :</strong> un duo jour et soir. À partir de 39 € d'achat, la livraison est offerte.</li>
+<li><strong>Cadeau pour deux :</strong> un parfum mixte, à partager.</li>
+</ul>
+<h2>Vous hésitez encore ?</h2>
+<p>${quiz} fonctionne aussi pour un cadeau : répondez en pensant à la personne et vous obtenez trois suggestions. Vous pouvez aussi lire <a href="/blog/idee-cadeau-parfum-noel">nos conseils pour offrir un parfum à Noël</a>, puis commander dans ${collection}.</p>`,
+  },
+  {
+    handle: "dupe-parfum",
+    title: "Dupe parfum : le guide pour trouver le dupe de votre parfum préféré",
+    excerpt:
+      "Qu'est-ce qu'un dupe de parfum, comment le choisir, combien il coûte : le guide complet, avec la liste de nos dupes pour femme, pour homme et mixtes.",
+    cover: "/journal/alternative.jpg",
+    publishedAt: "2026-12-11T08:00:00Z",
+    html: `
+<p>Vous cherchez un dupe de parfum, c'est-à-dire un parfum équivalent à celui que vous aimez, sans en payer le prix ? Ce guide explique ce qu'est un dupe, comment reconnaître un bon dupe parfum, et vous donne la liste de nos dupes pour femme, pour homme et mixtes.</p>
+<h2>Qu'est-ce qu'un dupe de parfum ?</h2>
+<p>Le mot « dupe » désigne un parfum de la même famille olfactive qu'un parfum connu : mêmes grandes notes, même esprit, prix beaucoup plus accessible. On parle aussi de parfum équivalent ou de parfum similaire. Un dupe n'est pas une contrefaçon : il porte son propre nom, son propre flacon et sa propre formule.</p>
+<h2>Pourquoi un dupe de parfum coûte moins cher</h2>
+<p>Dans le prix d'un parfum de grande marque, le jus pèse peu : la publicité, les égéries, le flacon et les marges des distributeurs font l'essentiel. Un dupe de parfum vendu en direct, sans campagne publicitaire, peut donc rester à petit prix : chez nous, à partir de 11,99 € l'eau de parfum de 30 ml. Lire aussi <a href="/blog/pourquoi-le-parfum-est-cher">pourquoi le parfum est cher</a>.</p>
+<h2>Comment reconnaître un bon dupe parfum</h2>
+<ul>
+<li><strong>La concentration :</strong> préférez une eau de parfum, qui tient mieux qu'une eau de toilette.</li>
+<li><strong>L'origine :</strong> un dupe de parfum fabriqué en France relève de la réglementation européenne des cosmétiques.</li>
+<li><strong>La transparence :</strong> les notes de tête, de cœur et de fond doivent être indiquées.</li>
+<li><strong>La tenue :</strong> un bon dupe tient plusieurs heures sur la peau. Voir <a href="/blog/est-ce-que-les-parfums-de-parfum-similaire-tiennent">nos conseils sur la tenue</a>.</li>
+</ul>
+<h2>Comment trouver le dupe de votre parfum</h2>
+<p>Tapez le nom de votre parfum dans la recherche de ${collection} : chaque fiche indique à quel parfum la création est similaire. Vous ne savez pas quoi choisir ? ${quiz} vous propose trois dupes en trois questions.</p>`,
   },
 ]
 

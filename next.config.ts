@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
 
       // 3. Ce qui vit sur la boutique Shopify : blog, pages, panier, compte, recherche.
       // Le blog est désormais affiché par le site : les anciennes adresses y renvoient.
+      { source: "/blog/choisir-un-parfum-en-ligne", destination: "/blog/quel-parfum-offrir", permanent: true },
       { source: "/blogs/:blog/:handle", destination: "/blog/:handle", permanent: true },
       { source: "/blogs/:path*", destination: "/blog", permanent: true },
       { source: "/pages/:path*", destination: `${SHOP_URL}/pages/:path*`, permanent: true },
