@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { displayTitle, formatDate, getAllArticles, plainExcerpt } from "@/lib/blog"
+import { displayTitle, imageSrc, formatDate, getAllArticles, plainExcerpt } from "@/lib/blog"
 
 export const metadata: Metadata = {
   title: "Le journal",
@@ -34,7 +34,7 @@ export default async function BlogPage() {
           {first.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={`${first.image.url}&width=900`}
+              src={imageSrc(first.image.url, 900)}
               alt={first.image.altText ?? ""}
               className="aspect-[4/3] h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
@@ -58,7 +58,7 @@ export default async function BlogPage() {
               {article.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={`${article.image.url}&width=600`}
+                  src={imageSrc(article.image.url, 600)}
                   alt={article.image.altText ?? ""}
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"

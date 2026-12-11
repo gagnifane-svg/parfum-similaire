@@ -59,12 +59,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
     title: "Parfums d'inspiration",
     items: [
       {
-        q: "Vendez-vous des copies ou des contrefaçons ?",
-        a: "Non. Nous créons des compositions originales, fabriquées en France, inspirées de grandes familles olfactives — orientale, boisée, florale, fraîche. Elles ne reproduisent aucune formule protégée et ne portent le nom d'aucune marque. C'est une démarche d'inspiration, parfaitement légale, et non une imitation.",
+        q: "Vos parfums sont-ils des créations originales ?",
+        a: "Oui. Nous créons des compositions originales, fabriquées en France, inspirées de grandes familles olfactives — orientale, boisée, florale, fraîche. Elles ne reproduisent aucune formule protégée et ne portent le nom d'aucune marque. C'est une démarche d'inspiration, parfaitement légale.",
       },
       {
         q: "Qu'est-ce qu'un parfum d'inspiration ?",
-        a: "Un parfum d'inspiration s'inscrit dans une famille olfactive — par exemple un accord boisé ambré — sans copier une fragrance existante. Le parfumeur compose une création originale qui évoque un univers, pas un produit précis. Vous retrouvez une ambiance olfactive, interprétée à notre façon.",
+        a: "Un parfum d'inspiration s'inscrit dans une famille olfactive — par exemple un accord boisé ambré — sans reprendre une fragrance existante. Le parfumeur compose une création originale qui évoque un univers, pas un produit précis. Vous retrouvez une ambiance olfactive, interprétée à notre façon.",
       },
     ],
   },

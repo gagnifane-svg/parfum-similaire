@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { SITE_URL } from "@/lib/site"
-import { displayTitle, formatDate, getAllArticles, getArticle, plainExcerpt, prepareArticleHtml } from "@/lib/blog"
+import { displayTitle, imageSrc, formatDate, getAllArticles, getArticle, plainExcerpt, prepareArticleHtml } from "@/lib/blog"
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -65,7 +65,7 @@ export default async function ArticlePage({ params }: Props) {
       {article.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`${article.image.url}&width=1200`}
+          src={imageSrc(article.image.url, 1200)}
           alt={article.image.altText ?? ""}
           className="aspect-[16/9] w-full rounded-3xl object-cover"
         />
@@ -97,7 +97,7 @@ export default async function ArticlePage({ params }: Props) {
                 <Link href={`/blog/${a.handle}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#3A2230]/10 bg-white/70 transition hover:shadow-md">
                   {a.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`${a.image.url}&width=400`} alt={a.image.altText ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    <img src={imageSrc(a.image.url, 400)} alt={a.image.altText ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                   ) : null}
                   <span className="p-4 font-serif text-base leading-snug text-[#3A2230]">{displayTitle(a.title)}</span>
                 </Link>
