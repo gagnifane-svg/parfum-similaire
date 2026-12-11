@@ -13,7 +13,7 @@ import { subscribeEmailAction } from "@/app/actions/newsletter"
  *
  * Garde-fous demandés :
  *  - RGPD : opt-in EXPLICITE (case non pré-cochée) + lien politique de confidentialité.
- *    Le double opt-in est géré côté Klaviyo (cf. lib/klaviyo.ts).
+ *    L'adresse est enregistrée comme cliente Shopify avec consentement (cf. lib/shopify.ts).
  *  - Non agressif : exit-intent desktop / 30 s OU 60 % scroll mobile, UNE seule fois
  *    (localStorage), et jamais tant que le bandeau cookies est encore à l'écran
  *    (deux fenêtres superposées à l'arrivée font fuir sur mobile).
@@ -84,7 +84,7 @@ export function EmailCapturePopup({ enabled = true }: { enabled?: boolean }) {
 
   // Mise en place des déclencheurs (une fois, seulement si jamais affiché).
   useEffect(() => {
-    // Inscription non configurée (clés Klaviyo absentes) : on ne propose pas une
+    // Inscription non configurée (jeton Shopify absent) : on ne propose pas une
     // offre que le site ne pourrait pas honorer.
     if (!enabled) return
     let alreadySeen = false

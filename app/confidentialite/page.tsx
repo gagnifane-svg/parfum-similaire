@@ -40,7 +40,7 @@ const SECTIONS: LegalSection[] = [
     title: "Destinataires et sous-traitants",
     body: (
       <LegalText>
-        <p>{"Vos données ne sont ni vendues ni cédées. Elles sont accessibles à nos équipes et aux prestataires qui interviennent pour notre compte : Shopify (boutique et paiement), Vercel (hébergement du site), Klaviyo (envoi des e-mails), Colissimo (livraison)."}</p>
+        <p>{"Vos données ne sont ni vendues ni cédées. Elles sont accessibles à nos équipes et aux prestataires qui interviennent pour notre compte : Shopify (boutique, paiement et envoi des e-mails), Vercel (hébergement du site), Colissimo (livraison)."}</p>
       </LegalText>
     ),
   },
