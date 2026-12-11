@@ -60,18 +60,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="backdrop" aria-hidden="true" />
         <CartProvider>
           <header className="sticky top-3 z-30 px-4 pt-3">
-            <div className="glass glass--refract mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full px-4 py-3 sm:gap-4 sm:px-5">
-              <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#3A2230]">
+            <div className="glass glass--refract mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full px-2.5 py-3 min-[380px]:px-3 sm:gap-4 sm:px-5">
+              <Link href="/" className="whitespace-nowrap font-serif text-sm font-semibold min-[380px]:text-[15px] tracking-tight text-[#3A2230] sm:text-lg">
                 Parfum&nbsp;Similaire
               </Link>
-              <nav className="flex items-center gap-1 text-sm text-[#3A2230]/70 sm:gap-4">
-                <Link href="/produits" className="rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
+              <nav className="flex items-center gap-0 text-[13px] text-[#3A2230]/70 sm:gap-4 sm:text-sm">
+                <Link href="/produits" className="rounded-full px-1 py-1.5 min-[380px]:px-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Collection
                 </Link>
-                <Link href="/quiz" className="rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
+                <Link href="/quiz" className="rounded-full px-1 py-1.5 min-[380px]:px-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Quiz
                 </Link>
-                <Link href="/blog" className="hidden rounded-full px-2.5 py-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:inline sm:px-3">
+                <Link href="/blog" className="rounded-full px-1 py-1.5 min-[380px]:px-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Journal
                 </Link>
                 <CartButton />
