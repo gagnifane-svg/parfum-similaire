@@ -1,4 +1,5 @@
 import "server-only"
+import { flaconOverride } from "@/lib/flacons"
 import { createStorefrontApiClient } from "@shopify/storefront-api-client"
 
 /**
@@ -188,6 +189,22 @@ const PRODUCT_BY_HANDLE_QUERY = `#graphql
 `
 
 function mapProduct(node: ProductNode): Product {
+  const override = flaconOverride(node.handle)
+  if (override) {
+    const image: ProductImage = { url: override, altText: node.featuredImage?.altText ?? node.title, width: 1080, height: 1080 }
+    return {
+      id: node.id,
+      handle: node.handle,
+      title: node.title,
+      description: node.description,
+      descriptionHtml: node.descriptionHtml,
+      availableForSale: node.availableForSale,
+      featuredImage: image,
+      images: [image],
+      priceRange: node.priceRange,
+      variants: node.variants.edges.map(({ node: v }) => v),
+    }
+  }
   return {
     id: node.id,
     handle: node.handle,
@@ -522,4 +539,60 @@ export async function subscribeToNewsletter(email: string): Promise<NewsletterRe
     console.error("[Newsletter] erreur réseau:", err)
     return { ok: false, error: "network_error" }
   }
+}
+
+// ── Blog ──────────────────────────────────────────────────────────────────
+// Les articles restent rédigés et gérés dans Shopify ; le site les affiche.
+
+export type Article = {
+  handle: string
+  title: string
+  publishedAt: string
+  excerpt: string | null
+  image: { url: string; width: number | null; height: number | null; altText: string | null } | null
+  contentHtml: string
+}
+
+const BLOG_HANDLE = "news"
+
+const ARTICLES_QUERY = `#graphql
+  query BlogArticles($handle: String!, $first: Int!, $after: String) {
+    blog(handle: $handle) {
+      articles(first: $first, after: $after, sortKey: PUBLISHED_AT, reverse: true) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          handle title publishedAt excerpt
+          image { url width height altText }
+          contentHtml
+        }
+      }
+    }
+  }
+`
+
+type ArticlesResult = {
+  blog: {
+    articles: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: Article[] }
+  } | null
+}
+
+async function fetchArticlesPage(after: string | null) {
+  const { data, errors } = await client.request<ArticlesResult>(ARTICLES_QUERY, {
+    variables: { handle: BLOG_HANDLE, first: 100, after },
+  })
+  if (errors) throw new Error(`Shopify (blog) : ${JSON.stringify(errors)}`)
+  return data?.blog?.articles ?? null
+}
+
+export async function getArticles(): Promise<Article[]> {
+  const all: Article[] = []
+  let after: string | null = null
+  for (let page = 0; page < 10; page++) {
+    const result: NonNullable<ArticlesResult["blog"]>["articles"] | null = await fetchArticlesPage(after)
+    if (!result) break
+    all.push(...result.nodes)
+    if (!result.pageInfo.hasNextPage) break
+    after = result.pageInfo.endCursor
+  }
+  return all
 }
