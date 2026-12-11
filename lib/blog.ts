@@ -1,10 +1,20 @@
 import { cache } from "react"
 import { getArticles, type Article } from "@/lib/shopify"
+import { ARTICLE_PATCHES, HIDDEN_ARTICLES } from "@/lib/blog-curation"
 
 export type { Article }
 
 /** Tous les articles, du plus récent au plus ancien (une seule lecture par rendu). */
-export const getAllArticles = cache(async (): Promise<Article[]> => getArticles())
+export const getAllArticles = cache(async (): Promise<Article[]> => {
+  const articles = await getArticles()
+  return articles
+    .filter((a) => !HIDDEN_ARTICLES.has(a.handle))
+    .map((a) => {
+      const patches = ARTICLE_PATCHES[a.handle]
+      if (!patches) return a
+      return { ...a, contentHtml: patches.reduce((html, [from, to]) => html.replace(from, to), a.contentHtml) }
+    })
+})
 
 export async function getArticle(handle: string): Promise<Article | null> {
   const all = await getAllArticles()
