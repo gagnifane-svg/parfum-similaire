@@ -13,6 +13,14 @@ export type LegalSection = {
   prepNote?: ReactNode
 }
 
+export function LegalText({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 text-sm leading-relaxed text-[#3A2230]/80 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+      {children}
+    </div>
+  )
+}
+
 function JuristePlaceholder() {
   return (
     <div className="rounded-xl border border-dashed border-[#C76B86]/40 bg-[#FDEFF4]/40 px-4 py-3 text-sm text-[#3A2230]/55">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { LegalPageLayout, type LegalSection } from "@/components/legal-page"
+import { LegalPageLayout, LegalText, type LegalSection } from "@/components/legal-page"
 import { LEGAL_ENTITY, LEGAL_HOST } from "@/lib/legal"
 
 export const metadata: Metadata = {
@@ -50,9 +50,9 @@ const SECTIONS: LegalSection[] = [
     title: "Hébergeur",
     body: (
       <p className="text-sm text-[#3A2230]/80">
-        {LEGAL_HOST.name}
+        Site : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.
         <br />
-        {LEGAL_HOST.details}
+        Boutique et paiement : {LEGAL_HOST.name}, {LEGAL_HOST.details}.
       </p>
     ),
   },
@@ -70,7 +70,21 @@ const SECTIONS: LegalSection[] = [
   {
     id: "propriete-intellectuelle",
     title: "Propriété intellectuelle",
-    // Formulation cohérente avec le modèle inspirations — à rédiger par le juriste.
+    body: (
+      <LegalText>
+        <p>
+          L&apos;ensemble des éléments du site (textes, photographies, illustrations, logo, mise en page) est la
+          propriété de l&apos;éditeur ou de ses partenaires et est protégé par le droit de la propriété
+          intellectuelle. Toute reproduction ou représentation, totale ou partielle, sans autorisation écrite
+          préalable est interdite.
+        </p>
+        <p>
+          Nos parfums sont des créations originales. Les noms de parfums éventuellement cités sur le site le sont à
+          seule fin de décrire une famille olfactive ; ils appartiennent à leurs titulaires respectifs, avec lesquels
+          l&apos;éditeur n&apos;a aucun lien.
+        </p>
+      </LegalText>
+    ),
   },
 ]
 
