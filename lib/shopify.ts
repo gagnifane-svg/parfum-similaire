@@ -467,3 +467,59 @@ export async function getCart(cartId: string): Promise<Cart | null> {
   }
   return toCart(data.cart)
 }
+
+// ── Inscription à la lettre d'information ─────────────────────────────────
+// L'adresse est enregistrée comme cliente Shopify avec consentement marketing :
+// c'est ce qui déclenche l'e-mail de bienvenue de Shopify (code −10 %).
+// Nécessite le jeton Storefront (autorisations « Clients »), présent en production.
+
+const CUSTOMER_CREATE_MUTATION = `#graphql
+  mutation NewsletterSignup($input: CustomerCreateInput!) {
+    customerCreate(input: $input) {
+      customer { id }
+      customerUserErrors { code field message }
+    }
+  }
+`
+
+type CustomerCreateResult = {
+  customerCreate: {
+    customer: { id: string } | null
+    customerUserErrors: { code: string | null; field: string[] | null; message: string }[]
+  } | null
+}
+
+export type NewsletterResult = { ok: true; already?: boolean } | { ok: false; error: string }
+
+export function canSubscribeToNewsletter(): boolean {
+  return Boolean(storefrontToken)
+}
+
+export async function subscribeToNewsletter(email: string): Promise<NewsletterResult> {
+  if (!storefrontToken) return { ok: false, error: "not_configured" }
+  // Mot de passe aléatoire, jamais communiqué : le compte client se gère par e-mail.
+  const password = `${crypto.randomUUID()}${crypto.randomUUID()}`.slice(0, 40)
+  try {
+    const { data, errors } = await client.request<CustomerCreateResult>(CUSTOMER_CREATE_MUTATION, {
+      variables: { input: { email, password, acceptsMarketing: true } },
+    })
+    if (errors) {
+      console.error("[Newsletter] erreur Shopify:", JSON.stringify(errors))
+      return { ok: false, error: "request_failed" }
+    }
+    const userErrors = data?.customerCreate?.customerUserErrors ?? []
+    if (userErrors.length === 0 && data?.customerCreate?.customer) return { ok: true }
+    // Adresse déjà connue de la boutique : on ne bloque pas le visiteur.
+    if (userErrors.some((e) => e.code === "TAKEN" || e.code === "CUSTOMER_DISABLED")) {
+      return { ok: true, already: true }
+    }
+    if (userErrors.some((e) => e.code === "INVALID" || e.field?.includes("email"))) {
+      return { ok: false, error: "invalid_email" }
+    }
+    console.error("[Newsletter] refus Shopify:", JSON.stringify(userErrors))
+    return { ok: false, error: "request_failed" }
+  } catch (err) {
+    console.error("[Newsletter] erreur réseau:", err)
+    return { ok: false, error: "network_error" }
+  }
+}
