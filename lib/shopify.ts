@@ -1,4 +1,5 @@
 import "server-only"
+import { flaconOverride } from "@/lib/flacons"
 import { createStorefrontApiClient } from "@shopify/storefront-api-client"
 
 /**
@@ -188,6 +189,22 @@ const PRODUCT_BY_HANDLE_QUERY = `#graphql
 `
 
 function mapProduct(node: ProductNode): Product {
+  const override = flaconOverride(node.handle)
+  if (override) {
+    const image: ProductImage = { url: override, altText: node.featuredImage?.altText ?? node.title, width: 1080, height: 1080 }
+    return {
+      id: node.id,
+      handle: node.handle,
+      title: node.title,
+      description: node.description,
+      descriptionHtml: node.descriptionHtml,
+      availableForSale: node.availableForSale,
+      featuredImage: image,
+      images: [image],
+      priceRange: node.priceRange,
+      variants: node.variants.edges.map(({ node: v }) => v),
+    }
+  }
   return {
     id: node.id,
     handle: node.handle,

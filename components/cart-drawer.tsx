@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { flaconOverride } from "@/lib/flacons"
 import Link from "next/link"
 import { X, Minus, Plus, Trash2, ShoppingBag, Loader2 } from "lucide-react"
 import { useCart } from "@/contexts/cart-context"
@@ -83,7 +84,10 @@ export function CartDrawer() {
                   const lineTotal = (
                     Number.parseFloat(merchandise.price.amount) * line.quantity
                   ).toFixed(2)
-                  const img = merchandise.product.featuredImage
+                  const localImg = flaconOverride(merchandise.product.handle)
+                  const img = localImg
+                    ? { url: localImg, altText: merchandise.product.title }
+                    : merchandise.product.featuredImage
 
                   return (
                     <li key={line.id} className="flex gap-3 border-b border-[#3A2230]/10 pb-4">
