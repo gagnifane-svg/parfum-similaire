@@ -85,6 +85,7 @@ export default async function ProduitPage({ params }: PageProps) {
         </div>
 
         <div className="flex flex-col gap-5">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">Eau de parfum · Fabriquée en France</p>
           <h1 className="font-serif text-3xl font-medium text-[#3A2230]">{product.title}</h1>
           <p className="text-2xl font-semibold text-[#3A2230]">
             {formatPrice(price.amount, price.currencyCode)}
@@ -96,7 +97,7 @@ export default async function ProduitPage({ params }: PageProps) {
 
           {product.descriptionHtml ? (
             <div
-              className="prose-sm mt-4 max-w-none text-[#3A2230]/80 [&_p]:mb-3"
+              className="prose-sm mt-4 max-w-none text-[#3A2230]/80 [&_p]:mb-3 [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:font-serif [&_h3]:text-lg [&_h3]:font-medium [&_h3]:text-[#3A2230] [&_a]:text-[#C76B86] [&_a]:underline [&_p:first-child]:text-base [&_p:first-child]:text-[#3A2230]"
               // Contenu produit Shopify (descriptionHtml), maîtrisé par le marchand.
               dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
             />

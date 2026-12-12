@@ -120,7 +120,7 @@ export default async function ArticlePage({ params }: Props) {
       <aside className="glass flex flex-col items-center gap-4 rounded-3xl px-6 py-8 text-center">
         <p className="font-serif text-2xl font-medium text-[#3A2230]">Trouvez le dupe de votre parfum préféré</p>
         <p className="max-w-md text-sm leading-relaxed text-[#3A2230]/75">
-          Plus de 140 dupes de parfum fabriqués en France, en eau de parfum, à partir de 11,99&nbsp;€. Livraison offerte dès 39&nbsp;€
+          Plus de 140 dupes de parfum fabriqués en France, en eau de parfum, à partir de 11&nbsp;€. Livraison offerte dès 39&nbsp;€
           et −10&nbsp;% sur votre première commande en vous inscrivant à nos e-mails.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

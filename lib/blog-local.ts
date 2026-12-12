@@ -290,7 +290,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 <h2>Celles qui demandent de bien connaître la personne</h2>
 <p>Les gourmands très sucrés, les cuirs et les notes fumées divisent. Offrez-les seulement si vous savez qu'ils seront aimés.</p>
 <h2>L'idée cadeau maligne : le dupe de son parfum préféré</h2>
-<p>Vous connaissez le parfum qu'elle ou il porte depuis des années ? Offrez-en le dupe : un parfum équivalent, de la même famille olfactive, fabriqué en France, à partir de 11,99 €. Chaque fiche de ${collection} indique à quel parfum la création est similaire, et ${dupes} les classe pour femme, pour homme et mixtes.</p>
+<p>Vous connaissez le parfum qu'elle ou il porte depuis des années ? Offrez-en le dupe : un parfum équivalent, de la même famille olfactive, fabriqué en France, à partir de 11 €. Chaque fiche de ${collection} indique à quel parfum la création est similaire, et ${dupes} les classe pour femme, pour homme et mixtes.</p>
 <h2>L'astuce du duo</h2>
 <p>Plutôt qu'un seul grand flacon, offrez deux formats de 30 ml : un parfum de jour et un parfum de soirée. Le cadeau paraît plus généreux et laisse le choix. À partir de 39 € d'achat, la livraison est offerte.</p>
 <h2>Commandez à temps</h2>
@@ -345,7 +345,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 <h2>Quel parfum offrir à une amie, à sa mère, à son père</h2>
 <p>Pour une amie, osez une découverte : un parfum mixte boisé ou un oud doux. Pour vos parents, restez sur ce qu'ils portent déjà : regardez le flacon dans leur salle de bains et choisissez le parfum équivalent dans ${collection}. Chaque fiche indique à quel parfum la création est similaire.</p>
 <h2>Offrir un dupe de parfum : la bonne idée à petit prix</h2>
-<p>Un dupe de parfum est une création de la même famille olfactive qu'un parfum connu, vendue à un prix accessible. Les nôtres sont des eaux de parfum fabriquées en France, à partir de 11,99 € les 30 ml. Pour le prix d'un seul flacon de grande marque, vous offrez trois ou quatre parfums. ${dupes} liste tous nos dupes, pour femme, pour homme et mixtes.</p>
+<p>Un dupe de parfum est une création de la même famille olfactive qu'un parfum connu, vendue à un prix accessible. Les nôtres sont des eaux de parfum fabriquées en France, à partir de 11 € les 30 ml. Pour le prix d'un seul flacon de grande marque, vous offrez trois ou quatre parfums. ${dupes} liste tous nos dupes, pour femme, pour homme et mixtes.</p>
 <h2>Quel budget prévoir</h2>
 <ul>
 <li><strong>Petit cadeau :</strong> un flacon de 30 ml, parfait pour une première découverte.</li>
@@ -367,7 +367,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 <h2>Qu'est-ce qu'un dupe de parfum ?</h2>
 <p>Le mot « dupe » désigne un parfum de la même famille olfactive qu'un parfum connu : mêmes grandes notes, même esprit, prix beaucoup plus accessible. On parle aussi de parfum équivalent ou de parfum similaire. Un dupe n'est pas une contrefaçon : il porte son propre nom, son propre flacon et sa propre formule.</p>
 <h2>Pourquoi un dupe de parfum coûte moins cher</h2>
-<p>Dans le prix d'un parfum de grande marque, le jus pèse peu : la publicité, les égéries, le flacon et les marges des distributeurs font l'essentiel. Un dupe de parfum vendu en direct, sans campagne publicitaire, peut donc rester à petit prix : chez nous, à partir de 11,99 € l'eau de parfum de 30 ml. Lire aussi <a href="/blog/pourquoi-le-parfum-est-cher">pourquoi le parfum est cher</a>.</p>
+<p>Dans le prix d'un parfum de grande marque, le jus pèse peu : la publicité, les égéries, le flacon et les marges des distributeurs font l'essentiel. Un dupe de parfum vendu en direct, sans campagne publicitaire, peut donc rester à petit prix : chez nous, à partir de 11 € l'eau de parfum de 30 ml. Lire aussi <a href="/blog/pourquoi-le-parfum-est-cher">pourquoi le parfum est cher</a>.</p>
 <h2>Comment reconnaître un bon dupe parfum</h2>
 <ul>
 <li><strong>La concentration :</strong> préférez une eau de parfum, qui tient mieux qu'une eau de toilette.</li>
