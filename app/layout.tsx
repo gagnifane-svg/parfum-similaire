@@ -6,6 +6,7 @@ import { CartProvider } from "@/contexts/cart-context"
 import { CartDrawer } from "@/components/cart-drawer"
 import { CartButton } from "@/components/cart-button"
 import { OfferBanner } from "@/components/offer-banner"
+import { LogoMark } from "@/components/logo-mark"
 import { CookieBanner } from "@/components/cookie-banner"
 import { EmailCapturePopup } from "@/components/email-capture-popup"
 import { Analytics } from "@vercel/analytics/next"
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="sticky top-3 z-30 px-4 pt-3">
             <div className="glass glass--refract mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full px-2.5 py-3 min-[380px]:px-3 sm:gap-4 sm:px-5">
               <Link href="/" className="whitespace-nowrap font-serif text-sm font-semibold min-[380px]:text-[15px] tracking-tight text-[#3A2230] sm:text-lg">
+                <LogoMark className="mr-2 inline-block h-6 w-auto align-[-5px] sm:h-7" />
                 Parfum&nbsp;Similaire
               </Link>
               <nav className="flex items-center gap-0 text-[13px] text-[#3A2230]/70 sm:gap-4 sm:text-sm">
