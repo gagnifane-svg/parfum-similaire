@@ -23,6 +23,15 @@ const TABS: { value: Filter; label: string }[] = [
 // évite 146 cartes (36 écrans de défilement) sur mobile.
 const PAGE_SIZE = 24
 
+// Familles olfactives : mêmes entrées que sur la page d'accueil.
+const FAMILIES: { value: string; label: string; title: string }[] = [
+  { value: "floral", label: "Floral", title: "Parfums floraux" },
+  { value: "gourmand", label: "Gourmand", title: "Parfums gourmands" },
+  { value: "boise", label: "Boisé", title: "Parfums boisés" },
+  { value: "ambre", label: "Ambré", title: "Parfums ambrés" },
+  { value: "frais", label: "Frais", title: "Parfums frais" },
+]
+
 /** Minuscules sans accents, pour une recherche tolérante (« lempicka », « Rouge »…). */
 function normalize(value: string): string {
   return value
@@ -71,7 +80,7 @@ export function CollectionFilter({ products }: { products: Product[] }) {
     const params = new URLSearchParams(window.location.search)
     const genre = params.get("genre")
     if (isFilter(genre)) setFilter(genre)
-    const q = params.get("q")
+    const q = params.get("famille") ?? params.get("q")
     if (q) setQuery(q)
   }, [])
 
@@ -105,8 +114,37 @@ export function CollectionFilter({ products }: { products: Product[] }) {
   const shown = filtered.slice(0, visible)
   const remaining = count - shown.length
 
+  const activeFamily = FAMILIES.find((f) => f.value === normalize(query.trim()))
+
   return (
-    <div className="flex flex-col gap-5">
+    <div id="parfums" className="flex scroll-mt-28 flex-col gap-5">
+      {activeFamily && (
+        <h2 className="text-2xl font-extrabold text-[#3A2230] sm:text-3xl">
+          {activeFamily.title} : {count} parfum{count > 1 ? "s" : ""}
+        </h2>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold text-[#3A2230]">Famille :</span>
+        {FAMILIES.map((f) => {
+          const on = activeFamily?.value === f.value
+          return (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setQuery(on ? "" : f.value)}
+              className={[
+                "rounded-lg border px-3.5 py-2 text-sm font-semibold transition",
+                on
+                  ? "border-[#B3204B] bg-[#B3204B] text-white"
+                  : "border-[#3A2230]/25 bg-white/70 text-[#3A2230] hover:border-[#B3204B]",
+              ].join(" ")}
+            >
+              {f.label}
+            </button>
+          )
+        })}
+      </div>
       <label className="glass flex items-center gap-3 rounded-full px-4 py-2.5">
         <Search className="h-4 w-4 shrink-0 text-[#3A2230]/50" aria-hidden="true" />
         <span className="sr-only">Rechercher un parfum</span>
