@@ -45,7 +45,7 @@ export default function EllesEnParlentPage() {
       {/* Intro rédigée (≈ 170 mots) — profil de marque, made in France, zéro nom de luxe :
           donne à la page de quoi ranker (actif owned + SEO). */}
       <header className="max-w-2xl">
-        <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#C76B86]">
+        <p className="mb-3 text-xs text-[#C76B86]">
           Elles en parlent
         </p>
         <h1 className="font-serif text-3xl font-medium text-[#3A2230] sm:text-4xl">

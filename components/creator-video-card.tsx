@@ -101,7 +101,7 @@ export function CreatorVideoCard({ video }: { video: CreatorVideo }) {
           <span className="font-serif text-6xl font-medium text-white/80 drop-shadow-sm">
             {video.creator.charAt(0)}
           </span>
-          <span className="mt-2 text-[10px] uppercase tracking-[0.22em] text-[#3A2230]/55">
+          <span className="mt-2 text-[10px] text-[#3A2230]/55">
             {video.family}
           </span>
         </span>
@@ -175,7 +175,7 @@ export function CreatorVideoCard({ video }: { video: CreatorVideo }) {
 
       <figcaption className="mt-3 px-0.5">
         <p className="text-sm leading-snug text-[#3A2230]/80">{video.caption}</p>
-        <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-[#C76B86]">{video.family}</p>
+        <p className="mt-1 text-[11px] text-[#C76B86]">{video.family}</p>
       </figcaption>
     </figure>
   )

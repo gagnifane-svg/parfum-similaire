@@ -116,7 +116,7 @@ export function Quiz({ items, newsletterEnabled }: { items: ShowcaseItem[]; news
       {step < 3 ? (
         <div className="flex flex-col gap-5" aria-live="polite">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">
+            <p className="text-xs font-medium text-[#C76B86]">
               Question {step + 1} sur 3
             </p>
             {step > 0 && (
@@ -166,7 +166,7 @@ export function Quiz({ items, newsletterEnabled }: { items: ShowcaseItem[]; news
         </div>
       ) : (
         <div className="flex flex-col gap-5" aria-live="polite">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">Votre sélection</p>
+          <p className="text-xs font-medium text-[#C76B86]">Votre sélection</p>
           <h2 className="font-serif text-3xl font-medium text-[#3A2230]">
             {results.length > 0 ? "Trois parfums qui vous ressemblent" : "Aucun parfum disponible pour ces réponses"}
           </h2>

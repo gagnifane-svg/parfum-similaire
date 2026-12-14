@@ -1,3 +1,4 @@
+import { WhileOffer } from "@/components/offer-countdown"
 import Image from "next/image"
 import Link from "next/link"
 import type { Product } from "@/lib/shopify"
@@ -25,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="grid h-full place-items-center text-[#3A2230]/30">Sans visuel</div>
         )}
         {!product.availableForSale && (
-          <span className="absolute left-3 top-3 rounded-full bg-[#3A2230] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+          <span className="absolute left-3 top-3 rounded-full bg-[#3A2230] px-2 py-1 text-[10px] font-semibold text-white">
             De retour bientôt
           </span>
         )}
@@ -38,6 +39,9 @@ export function ProductCard({ product }: { product: Product }) {
             {formatPriceClient(price.amount, price.currencyCode)}
           </span>
         </p>
+        <WhileOffer>
+          <p className="text-xs font-bold text-[#B3204B]">2 achetés = 1 offert</p>
+        </WhileOffer>
       </div>
     </Link>
   )

@@ -37,7 +37,7 @@ export default function FaqPage() {
       />
 
       <header className="max-w-2xl">
-        <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#C76B86]">Aide</p>
+        <p className="mb-3 text-xs text-[#C76B86]">Aide</p>
         <h1 className="font-serif text-3xl font-medium text-[#3A2230] sm:text-4xl">
           Questions fréquentes
         </h1>

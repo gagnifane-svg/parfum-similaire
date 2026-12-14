@@ -91,11 +91,11 @@ export default async function ArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <header className="flex flex-col gap-4">
-        <Link href="/blog" className="text-xs uppercase tracking-[0.3em] text-[#C76B86] hover:underline">
+        <Link href="/blog" className="text-xs text-[#C76B86] hover:underline">
           Le journal
         </Link>
         <h1 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-4xl">{title}</h1>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#3A2230]/50">{formatDate(article.publishedAt)}</p>
+        <p className="text-xs text-[#3A2230]/50">{formatDate(article.publishedAt)}</p>
       </header>
 
       {article.image ? (

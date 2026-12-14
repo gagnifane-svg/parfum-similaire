@@ -56,7 +56,7 @@ export function CartDrawer() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-[#3A2230]/10 px-5 py-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#3A2230]">
+          <h2 className="flex items-center gap-2 text-sm font-semiboldr text-[#3A2230]">
             <ShoppingBag className="h-4 w-4" />
             Panier
             {totalQuantity > 0 && (
