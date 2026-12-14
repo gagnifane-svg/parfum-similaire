@@ -10,6 +10,7 @@ import { formatPriceClient } from "@/lib/format"
 import { ReassuranceBar } from "@/components/reassurance-bar"
 import { FreeShippingBar } from "@/components/free-shipping-bar"
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from "@/lib/shipping"
+import { OFFER_LABEL, isOfferActive } from "@/lib/offer"
 
 export function CartDrawer() {
   const { cart, loading, open, setOpen, totalQuantity, updateLine, removeLine, checkout } = useCart()
@@ -20,6 +21,22 @@ export function CartDrawer() {
   const subtotalNum = subtotal ? Number.parseFloat(subtotal.amount) : 0
   const shippingFree = subtotalNum >= FREE_SHIPPING_THRESHOLD
   const estimatedTotal = shippingFree ? subtotalNum : subtotalNum + SHIPPING_COST
+  // Offre « 2 achetés = 1 offert » : la remise est calculée par Shopify, le
+  // panier ne fait que l'afficher (écart entre prix catalogue et sous-total).
+  const fullPrice = lines.reduce(
+    (sum, l) => sum + Number.parseFloat(l.merchandise.price.amount) * l.quantity,
+    0
+  )
+  const offerSaving = Math.max(0, Math.round((fullPrice - subtotalNum) * 100) / 100)
+  const offerActive = isOfferActive()
+  const offerHint =
+    offerActive && totalQuantity > 0
+      ? totalQuantity % 3 === 2
+        ? "Ajoutez un troisième parfum : il vous est offert."
+        : totalQuantity % 3 === 1
+          ? "Encore un parfum, et le troisième vous est offert."
+          : null
+      : null
 
   return (
     <>
@@ -82,9 +99,12 @@ export function CartDrawer() {
               <ul className="flex flex-col gap-4">
                 {lines.map((line) => {
                   const { merchandise } = line
-                  const lineTotal = (
-                    Number.parseFloat(merchandise.price.amount) * line.quantity
-                  ).toFixed(2)
+                  const fullLine = Number.parseFloat(merchandise.price.amount) * line.quantity
+                  const paidLine = line.cost
+                    ? Number.parseFloat(line.cost.totalAmount.amount)
+                    : fullLine
+                  const lineTotal = paidLine.toFixed(2)
+                  const lineOffered = paidLine === 0 && fullLine > 0
                   const lineTitle = displayTitleFor(merchandise.product.title)
                   const lineCode = codeOf(merchandise.product.title)
                   // Adresse neutre : jamais le fichier d'origine de Shopify.
@@ -150,7 +170,9 @@ export function CartDrawer() {
 
                       <div className="flex flex-col items-end justify-between">
                         <span className="text-sm font-semibold text-[#3A2230]">
-                          {formatPriceClient(lineTotal, merchandise.price.currencyCode)}
+                          {lineOffered
+                            ? "Offert"
+                            : formatPriceClient(lineTotal, merchandise.price.currencyCode)}
                         </span>
                         <button
                           type="button"
@@ -179,8 +201,22 @@ export function CartDrawer() {
 
               <ReassuranceBar variant="compact" className="mb-4" />
 
+              {offerHint && (
+                <p className="mb-3 rounded-xl bg-[#C76B86]/10 px-3 py-2 text-center text-xs font-medium text-[#3A2230]">
+                  {offerHint}
+                </p>
+              )}
+
               {subtotal && (
                 <div className="space-y-1.5">
+                  {offerSaving > 0 && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-[#3A2230]/60">{OFFER_LABEL}</span>
+                      <span className="font-semibold text-[#C76B86]">
+                        −{formatPriceClient(offerSaving.toFixed(2), subtotal.currencyCode)}
+                      </span>
+                    </div>
+                  )}
                   {/* Sous-total = chiffre dominant. Le port est introduit avec sa
                       condition de gratuité pour expliquer la barre, sans dramatiser
                       le +4,90 €. */}
