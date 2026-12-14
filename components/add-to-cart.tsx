@@ -5,6 +5,7 @@ import { Loader2, ShoppingBag } from "lucide-react"
 import { useCart } from "@/contexts/cart-context"
 import { formatPriceClient } from "@/lib/format"
 import type { ProductVariant } from "@/lib/shopify"
+import { RestockNotice } from "@/components/restock-notice"
 
 export function AddToCart({ variants }: { variants: ProductVariant[] }) {
   const { addLine, loading, open } = useCart()
@@ -34,8 +35,9 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
   const hasRealVariants = variants.length > 1 || (variants[0]?.title ?? "Default Title") !== "Default Title"
   const soldOut = !selected?.availableForSale
 
-  if (!selected) {
-    return <p className="text-sm text-[#3A2230]/60">Momentanément indisponible.</p>
+  // Aucun format disponible : on propose d'être prévenu du retour en stock.
+  if (!selected || !variants.some((v) => v.availableForSale)) {
+    return <RestockNotice />
   }
 
   return (
@@ -52,7 +54,7 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
             {variants.map((v) => (
               <option key={v.id} value={v.id} disabled={!v.availableForSale}>
                 {v.title}
-                {v.availableForSale ? "" : " — épuisé"} ·{" "}
+                {v.availableForSale ? "" : " — de retour bientôt"} ·{" "}
                 {formatPriceClient(v.price.amount, v.price.currencyCode)}
               </option>
             ))}
@@ -93,7 +95,7 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
           ) : (
             <ShoppingBag className="h-4 w-4" />
           )}
-          {soldOut ? "Épuisé" : "Ajouter au panier"}
+          {soldOut ? "De retour bientôt" : "Ajouter au panier"}
         </button>
       </div>
     </div>
@@ -124,7 +126,7 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
               ) : (
                 <ShoppingBag className="h-4 w-4" />
               )}
-              {soldOut ? "Épuisé" : "Ajouter au panier"}
+              {soldOut ? "De retour bientôt" : "Ajouter au panier"}
             </button>
           </div>
         </div>
