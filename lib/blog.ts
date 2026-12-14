@@ -1,3 +1,5 @@
+import { LEGACY_HANDLES } from "@/lib/legacy"
+import { publicSlug } from "@/lib/identity"
 import { cache } from "react"
 import { getArticles, type Article } from "@/lib/shopify"
 import { ARTICLE_PATCHES, HIDDEN_ARTICLES } from "@/lib/blog-curation"
@@ -110,6 +112,13 @@ export function prepareArticleHtml(html: string): string {
     .replace(/>([^<]+)</g, (_m, text: string) => `>${text.replace(/([A-Za-zÀ-ÿ0-9»"’'])\s?([?!])/g, "$1\u00a0$2")}<`)
     .replace(new RegExp(`href="(?:${host})?\\/blogs\\/[^\\/"]+\\/([^"#?]+)`, "gi"), 'href="/blog/$1')
     .replace(new RegExp(`href="(?:${host})?\\/(?:collections\\/[^\\/"]+\\/)?products\\/([^"#?]+)`, "gi"), 'href="/produit/$1')
+    .replace(/href="\/produit\/([^"#?]+)/gi, (_m, h: string) => {
+      const code = LEGACY_HANDLES[h]
+      if (code) return `href="/produit/${publicSlug(code)}`
+      // Adresse inconnue (fiche disparue) : on renvoie vers la collection.
+      return /^[fhm]\d{2,3}-parfum/.test(h) ? `href="/produit/${h}` : 'href="/produits'
+
+    })
     .replace(new RegExp(`href="(?:${host})?\\/collections\\/(?:all|frontpage)?"`, "gi"), 'href="/produits"')
     .replace(new RegExp(`href="${host}\\/?"`, "gi"), 'href="/"')
     .replace(new RegExp(`href="${host}(\\/[^"]*)"`, "gi"), 'href="$1"')

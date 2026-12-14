@@ -1,3 +1,4 @@
+import { codeOf } from "@/lib/identity"
 /**
  * Ambiance d'un parfum, déduite de SES PROPRES notes (tête / cœur / fond) telles
  * qu'elles figurent dans la fiche Shopify. Rien n'est inventé : on compte les notes
@@ -106,12 +107,10 @@ function escapeRegExp(value: string): string {
 }
 
 const NOTES_RE = /tete\s*:([\s\S]*?)coeur\s*:([\s\S]*?)fond\s*:([\s\S]*)$/
-const TITLE_RE = /parfum\s*-\s*([hfm])\s*(\d+)\s*\|\s*similaire\s*a\s*(.+)$/i
 
 /** Ambiance par défaut quand la fiche ne détaille pas ses notes : selon la gamme. */
 function fallback(title: string): Ambiance {
-  const m = /parfum\s*-\s*([hfm])/i.exec(title)
-  const letter = m?.[1]?.toLowerCase()
+  const letter = codeOf(title)?.charAt(0).toLowerCase()
   if (letter === "h") return "boisee"
   if (letter === "m") return "ambree"
   return "florale"
@@ -143,14 +142,8 @@ export function getAmbiance(title: string, description: string): Ambiance {
 
 export type ParsedTitle = { code: string | null; name: string | null }
 
-/** « Parfum - H14 | SIMILAIRE À Habit rouge » → { code: "H14", name: "Habit rouge" }. */
+/** « H14 · Parfum boisé pour homme » → { code: "H14", name: null }. */
 export function parseTitle(title: string): ParsedTitle {
-  const m = TITLE_RE.exec(title.replace(/À/g, "A").replace(/à/g, "a"))
-  if (!m) return { code: null, name: null }
-  const letter = (m[1] ?? "").toUpperCase()
-  const digits = (m[2] ?? "").padStart(2, "0")
-  // Le nom est repris tel qu'il est écrit dans le titre d'origine (accents conservés).
-  const idx = title.search(/similaire\s*[àa]\s*/i)
-  const raw = idx >= 0 ? title.slice(idx).replace(/similaire\s*[àa]\s*/i, "").trim() : (m[3] ?? "").trim()
-  return { code: `${letter}${digits}`, name: raw || null }
+  // Le nom du parfum d'origine n'est plus jamais repris : seul le code sert.
+  return { code: codeOf(title), name: null }
 }

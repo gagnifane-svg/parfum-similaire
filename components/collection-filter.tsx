@@ -5,6 +5,8 @@ import { Search, X } from "lucide-react"
 import type { Product } from "@/lib/shopify"
 import { getCategory, type Category } from "@/lib/category"
 import { ProductGrid } from "@/components/product-grid"
+import { codeOf } from "@/lib/identity"
+import { searchCodes } from "@/app/actions/search"
 
 type Filter = "all" | Category
 
@@ -37,6 +39,31 @@ export function CollectionFilter({ products }: { products: Product[] }) {
   const [filter, setFilter] = useState<Filter>("all")
   const [query, setQuery] = useState("")
   const [visible, setVisible] = useState(PAGE_SIZE)
+  // Codes trouvés par la recherche côté serveur (le visiteur tape le nom du
+  // parfum qu'il connaît ; le site ne lui renvoie que des codes).
+  const [matched, setMatched] = useState<string[]>([])
+
+  useEffect(() => {
+    const q = query.trim()
+    if (q.length < 3) {
+      setMatched([])
+      return
+    }
+    let cancelled = false
+    const timer = setTimeout(() => {
+      searchCodes(q)
+        .then((codes) => {
+          if (!cancelled) setMatched(codes)
+        })
+        .catch(() => {
+          if (!cancelled) setMatched([])
+        })
+    }, 250)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [query])
 
   // Les anciennes adresses (/collections/femme…) arrivent ici avec ?genre=femme,
   // et la recherche peut être pré-remplie avec ?q=…
@@ -53,7 +80,7 @@ export function CollectionFilter({ products }: { products: Product[] }) {
   const indexed = useMemo(
     () =>
       products
-        .map((p) => ({ product: p, category: getCategory(p.title), text: normalize(p.title) }))
+        .map((p) => ({ product: p, category: getCategory(p.title), text: normalize(p.title), code: codeOf(p.title) }))
         .sort((a, b) => Number(b.product.availableForSale) - Number(a.product.availableForSale)),
     [products]
   )
@@ -63,9 +90,11 @@ export function CollectionFilter({ products }: { products: Product[] }) {
     return indexed
       // Une recherche porte sur toute la collection, quel que soit l'onglet actif :
       // « rouge » doit trouver un parfum homme même depuis l'onglet Femme.
-      .filter((x) => (q ? x.text.includes(q) : filter === "all" || x.category === filter))
+      .filter((x) =>
+        q ? x.text.includes(q) || (x.code !== null && matched.includes(x.code)) : filter === "all" || x.category === filter
+      )
       .map((x) => x.product)
-  }, [indexed, filter, query])
+  }, [indexed, filter, query, matched])
 
   // Tout changement de filtre ou de recherche repart du début de la liste.
   useEffect(() => {
@@ -85,7 +114,7 @@ export function CollectionFilter({ products }: { products: Product[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher un parfum ou un code (H14, Rouge…)"
+          placeholder="Le parfum que vous aimez, une note ou un code (H14)"
           className="w-full bg-transparent text-[15px] text-[#3A2230] placeholder:text-[#3A2230]/45 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           enterKeyHint="search"
           autoComplete="off"

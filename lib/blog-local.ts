@@ -6,8 +6,8 @@
  * - Les autres sont de nouveaux articles.
  *
  * Règle éditoriale (11/12/2026) : vouvoiement ; aucun nom de maison de parfum.
- * Dans le journal, les mots clés « dupe », « dupe parfum », « équivalent » sont
- * voulus (ils ne figurent pas sur les fiches produit). Faits alignés sur la FAQ.
+ * Depuis le 14/12/2026 : aucun nom de parfum tiers non plus. Les mots clés
+ * « dupe », « dupe parfum », « équivalent » restent voulus dans le journal. Faits alignés sur la FAQ.
  */
 export type LocalArticle = {
   handle: string
@@ -290,7 +290,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 <h2>Celles qui demandent de bien connaître la personne</h2>
 <p>Les gourmands très sucrés, les cuirs et les notes fumées divisent. Offrez-les seulement si vous savez qu'ils seront aimés.</p>
 <h2>L'idée cadeau maligne : le dupe de son parfum préféré</h2>
-<p>Vous connaissez le parfum qu'elle ou il porte depuis des années ? Offrez-en le dupe : un parfum équivalent, de la même famille olfactive, fabriqué en France, à partir de 11 €. Chaque fiche de ${collection} indique à quel parfum la création est similaire, et ${dupes} les classe pour femme, pour homme et mixtes.</p>
+<p>Vous connaissez le parfum qu'elle ou il porte depuis des années ? Offrez-en le dupe : un parfum équivalent, de la même famille olfactive, fabriqué en France, à partir de 11 €. Tapez son nom dans la recherche de ${collection} : elle vous montre nos créations de la même famille. ${dupes} les classe pour femme, pour homme et mixtes.</p>
 <h2>L'astuce du duo</h2>
 <p>Plutôt qu'un seul grand flacon, offrez deux formats de 30 ml : un parfum de jour et un parfum de soirée. Le cadeau paraît plus généreux et laisse le choix. À partir de 39 € d'achat, la livraison est offerte.</p>
 <h2>Commandez à temps</h2>
@@ -343,7 +343,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 </ul>
 <p>Voir <a href="/produits?genre=homme">nos parfums pour homme</a>.</p>
 <h2>Quel parfum offrir à une amie, à sa mère, à son père</h2>
-<p>Pour une amie, osez une découverte : un parfum mixte boisé ou un oud doux. Pour vos parents, restez sur ce qu'ils portent déjà : regardez le flacon dans leur salle de bains et choisissez le parfum équivalent dans ${collection}. Chaque fiche indique à quel parfum la création est similaire.</p>
+<p>Pour une amie, osez une découverte : un parfum mixte boisé ou un oud doux. Pour vos parents, restez sur ce qu'ils portent déjà : regardez le flacon dans leur salle de bains et tapez son nom dans la recherche de ${collection} : elle vous montre le parfum équivalent.</p>
 <h2>Offrir un dupe de parfum : la bonne idée à petit prix</h2>
 <p>Un dupe de parfum est une création de la même famille olfactive qu'un parfum connu, vendue à un prix accessible. Les nôtres sont des eaux de parfum fabriquées en France, à partir de 11 € les 30 ml. Pour le prix d'un seul flacon de grande marque, vous offrez trois ou quatre parfums. ${dupes} liste tous nos dupes, pour femme, pour homme et mixtes.</p>
 <h2>Quel budget prévoir</h2>
@@ -376,7 +376,7 @@ export const LOCAL_ARTICLES: LocalArticle[] = [
 <li><strong>La tenue :</strong> un bon dupe tient plusieurs heures sur la peau. Voir <a href="/blog/est-ce-que-les-parfums-de-parfum-similaire-tiennent">nos conseils sur la tenue</a>.</li>
 </ul>
 <h2>Comment trouver le dupe de votre parfum</h2>
-<p>Tapez le nom de votre parfum dans la recherche de ${collection} : chaque fiche indique à quel parfum la création est similaire. Vous ne savez pas quoi choisir ? ${quiz} vous propose trois dupes en trois questions.</p>`,
+<p>Tapez le nom de votre parfum dans la recherche de ${collection} : elle vous montre nos créations de la même famille olfactive, présentées par leur code, leurs notes et leur famille. Vous ne savez pas quoi choisir ? ${quiz} vous propose trois dupes en trois questions.</p>`,
   },
 ]
 

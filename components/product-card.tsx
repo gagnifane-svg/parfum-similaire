@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         {!product.availableForSale && (
           <span className="absolute left-3 top-3 rounded-full bg-[#3A2230] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
-            Épuisé
+            De retour bientôt
           </span>
         )}
       </div>

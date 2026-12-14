@@ -24,6 +24,14 @@ function hasHouseName(name: string | null): boolean {
 // Revalidation ISR : le catalogue Shopify est rafraîchi au plus toutes les 10 min.
 export const revalidate = 600
 
+const FAMILLES = [
+  { q: "floral", label: "Floral", notes: "Rose, jasmin, fleur d'oranger", image: "/familles/florale.jpg" },
+  { q: "gourmand", label: "Gourmand", notes: "Vanille, caramel, fève tonka", image: "/familles/gourmande.jpg" },
+  { q: "boise", label: "Boisé", notes: "Cèdre, santal, vétiver", image: "/familles/boisee.jpg" },
+  { q: "ambre", label: "Ambré", notes: "Ambre, épices, encens", image: "/familles/ambree.jpg" },
+  { q: "frais", label: "Frais", notes: "Bergamote, citron, menthe", image: "/familles/fraiche.jpg" },
+]
+
 export default async function HomePage() {
   const products = await getAllProducts()
   const featured = products.slice(0, 8)
@@ -122,6 +130,28 @@ export default async function HomePage() {
           </Link>
         </div>
         <ProductGrid products={featured} />
+      </section>
+
+      <section>
+        <div className="mb-6">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">Fabriqué en France</p>
+          <h2 className="mt-1 font-serif text-2xl font-medium text-[#3A2230]">Choisissez votre famille olfactive</h2>
+        </div>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
+          {FAMILLES.map((f) => (
+            <li key={f.q} className={f.q === "frais" ? "col-span-2 sm:col-span-1" : undefined}>
+              <Link href={`/produits?q=${f.q}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#3A2230]/70 via-transparent to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-4 text-white">
+                  <span className="font-serif text-xl font-medium">{f.label}</span>
+                  <span className="text-xs text-white/85">{f.notes}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {journal.length > 0 ? (

@@ -208,7 +208,7 @@ export function HeroCarousel({ items }: { items: ShowcaseItem[] }) {
                       ) : (
                         <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                       )}
-                      {item.available ? "Ajouter au panier" : "Épuisé"}
+                      {item.available ? "Ajouter au panier" : "De retour bientôt"}
                     </button>
                     <Link
                       href={`/produit/${item.handle}`}
