@@ -1,5 +1,6 @@
 "use client"
 
+import { WhileOffer } from "@/components/offer-countdown"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -141,9 +142,9 @@ export function HeroCarousel({ items }: { items: ShowcaseItem[] }) {
               <Decor kind={info.decor} />
 
               {/* Badge bien visible : c'est l'argument n°1 de la diapositive. */}
-              <p className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#3A2230] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-[0_8px_20px_-8px_rgba(58,34,48,0.6)] sm:left-8 sm:top-8 sm:px-4 sm:text-sm">
-                <Star className="h-3.5 w-3.5 fill-[#F4DC9A] text-[#F4DC9A] sm:h-4 sm:w-4" aria-hidden="true" />
-                Best-seller n°{index + 1}
+              <p className="absolute left-5 top-5 z-10 flex items-center gap-1.5 text-sm font-bold text-[#3A2230] sm:left-10 sm:top-9 sm:text-base">
+                <Star className="h-4 w-4 fill-[#3A2230] text-[#3A2230]" aria-hidden="true" />
+                N°{index + 1} des ventes
               </p>
 
               {/* Code du parfum en filigrane, derrière le flacon. */}
@@ -178,16 +179,11 @@ export function HeroCarousel({ items }: { items: ShowcaseItem[] }) {
                 </Link>
 
                 <div className="flex flex-col items-start gap-3">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#3A2230]/70 sm:text-xs">
-                    Ambiance {info.label.toLowerCase()}
-                  </p>
                   <h2 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-5xl">
                     {item.code ?? "Parfum"}
-                    {item.name && (
-                      <span className="mt-1 block text-lg font-normal italic text-[#3A2230]/80 sm:text-2xl">
-                        similaire à {item.name}
-                      </span>
-                    )}
+                    <span className="mt-1 block font-sans text-lg font-semibold text-[#3A2230]/85 sm:text-2xl">
+                      Ambiance {info.label.toLowerCase()}
+                    </span>
                   </h2>
                   <p className="max-w-sm text-sm leading-relaxed text-[#3A2230]/80 sm:text-base">{info.moment}</p>
                   <p className="text-sm text-[#3A2230]/80">
@@ -196,6 +192,11 @@ export function HeroCarousel({ items }: { items: ShowcaseItem[] }) {
                       {formatPriceClient(item.price.amount, item.price.currencyCode)}
                     </span>
                   </p>
+                  <WhileOffer>
+                    <p className="text-sm font-bold text-[#B3204B] sm:text-base">
+                      2 achetés = le 3ᵉ offert, jusqu&apos;au 24 décembre
+                    </p>
+                  </WhileOffer>
                   <div className="mt-1 flex w-full flex-wrap gap-2 sm:w-auto">
                     <button
                       type="button"

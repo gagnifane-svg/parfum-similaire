@@ -13,3 +13,15 @@ export const OFFER_END = Date.parse("2026-12-24T23:59:59+01:00")
 export function isOfferActive(now: number = Date.now()): boolean {
   return now < OFFER_END
 }
+
+/** Temps restant avant la fin de l'offre, découpé pour l'affichage. */
+export function offerTimeLeft(now: number = Date.now()) {
+  const ms = Math.max(0, OFFER_END - now)
+  const s = Math.floor(ms / 1000)
+  return {
+    days: Math.floor(s / 86400),
+    hours: Math.floor((s % 86400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    seconds: s % 60,
+  }
+}

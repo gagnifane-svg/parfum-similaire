@@ -11,6 +11,8 @@ import { CreatorVideosSection } from "@/components/creator-videos-section"
 import { CREATOR_VIDEOS } from "@/lib/creator-videos"
 import { displayTitle, getAllArticles, imageSrc } from "@/lib/blog"
 import { ReassuranceBar } from "@/components/reassurance-bar"
+import { OfferCountdown } from "@/components/offer-countdown"
+import { isOfferActive } from "@/lib/offer"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
 
@@ -53,19 +55,38 @@ export default async function HomePage() {
     ...allArticles.filter((a) => !journalFirst.includes(a.handle)),
   ].slice(0, 3)
 
+  const offer = isOfferActive()
+
   return (
     <div className="-mt-4 flex flex-col gap-14 sm:mt-0">
       {/* Accroche + carrousel des meilleures ventes : chaque parfum a sa couleur,
           son code en filigrane et son décor animé. */}
       <section className="flex flex-col gap-5">
-        <div className="px-1">
-          <p className="mb-2 hidden text-xs uppercase tracking-[0.3em] text-[#C76B86] sm:block">
-            Parfumerie d&apos;inspiration · Fabriqué en France
-          </p>
-          <h1 className="font-serif text-[1.6rem] font-medium leading-tight text-[#3A2230] sm:text-5xl">
-            La même signature. <em className="italic">Pas le même prix.</em>
-          </h1>
-        </div>
+        {offer ? (
+          <div className="flex flex-col items-start gap-3 px-1 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+            <div>
+              <h1 className="text-[1.9rem] font-extrabold leading-[1.1] text-[#3A2230] sm:text-6xl">
+                2 parfums achetés, le 3ᵉ offert
+              </h1>
+              <p className="mt-2 text-base text-[#3A2230]/85 sm:text-xl">
+                Eaux de parfum fabriquées en France, dès 11 €. Offre valable jusqu&apos;au 24 décembre.
+              </p>
+              <OfferCountdown className="mt-2 block text-base font-semibold text-[#B3204B] sm:text-lg" />
+            </div>
+            <Link
+              href="/produits"
+              className="cta-pulse inline-flex min-h-[56px] w-full shrink-0 items-center justify-center rounded-full bg-[#B3204B] px-9 text-lg font-bold text-white transition hover:bg-[#961A3E] sm:w-auto"
+            >
+              Choisir mes 3 parfums
+            </Link>
+          </div>
+        ) : (
+          <div className="px-1">
+            <h1 className="text-[1.9rem] font-extrabold leading-[1.1] text-[#3A2230] sm:text-6xl">
+              Votre parfum préféré, fabriqué en France, dès 11 €
+            </h1>
+          </div>
+        )}
         <HeroCarousel items={slides} />
       </section>
 
@@ -84,12 +105,11 @@ export default async function HomePage() {
           className="absolute inset-0 -z-10 bg-gradient-to-b from-[#fffbfd]/95 via-[#fffbfd]/55 to-transparent sm:bg-gradient-to-r sm:from-[#fffbfd]/95 sm:via-[#fffbfd]/70 sm:to-transparent"
         />
         <div className="flex max-w-lg flex-col items-start gap-3 p-7 sm:p-12">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">{products.length} parfums · Fabriqué en France</p>
           <h2 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-4xl">
             Trouvez votre parfum
           </h2>
           <p className="text-sm leading-relaxed text-[#3A2230]/85">
-            Trois questions pour être guidé, ou toute la collection pour flâner.
+{products.length} parfums fabriqués en France. Trois questions pour être guidé, ou toute la collection pour choisir.
           </p>
           <div className="mt-1 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <Link
@@ -134,8 +154,7 @@ export default async function HomePage() {
 
       <section>
         <div className="mb-6">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">Fabriqué en France</p>
-          <h2 className="mt-1 font-serif text-2xl font-medium text-[#3A2230]">Choisissez votre famille olfactive</h2>
+          <h2 className="font-serif text-2xl font-medium text-[#3A2230]">Choisissez votre famille olfactive</h2>
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
           {FAMILLES.map((f) => (

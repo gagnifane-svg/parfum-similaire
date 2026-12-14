@@ -222,3 +222,22 @@ body {
 .article-body blockquote { border-left: 3px solid #C76B86; padding-left: 1em; font-style: italic; }
 .article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .article-body td, .article-body th { border: 1px solid rgba(58, 34, 48, 0.12); padding: 0.5em 0.75em; }
+
+/* Bandeau d'offre défilant. Le contenu est répété 4 fois : on décale d'un quart
+   pour boucler sans à-coup. Pause au survol pour laisser lire et cliquer. */
+@keyframes offer-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-25%); }
+}
+.offer-marquee { animation: offer-marquee 22s linear infinite; }
+.offer-banner:hover .offer-marquee { animation-play-state: paused; }
+/* Bouton d'achat principal : légère pulsation pour attirer l'œil. */
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(179, 32, 75, 0.45); }
+  60% { box-shadow: 0 0 0 14px rgba(179, 32, 75, 0); }
+}
+.cta-pulse { animation: cta-pulse 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .offer-marquee { animation: none; }
+  .cta-pulse { animation: none; }
+}

@@ -1,3 +1,4 @@
+import { OfferCountdown, WhileOffer } from "@/components/offer-countdown"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -92,11 +93,21 @@ export default async function ProduitPage({ params }: PageProps) {
         </div>
 
         <div className="flex flex-col gap-5">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#C76B86]">Eau de parfum · Fabriquée en France</p>
           <h1 className="font-serif text-3xl font-medium text-[#3A2230]">{product.title}</h1>
+          <p className="-mt-3 text-sm text-[#3A2230]/75">Eau de parfum fabriquée en France</p>
           <p className="text-2xl font-semibold text-[#3A2230]">
             {formatPrice(price.amount, price.currencyCode)}
           </p>
+
+          <WhileOffer>
+            <div className="rounded-2xl bg-[#B3204B] px-4 py-3 text-white">
+              <p className="text-base font-bold">2 parfums achetés = le 3ᵉ offert</p>
+              <p className="text-sm">
+                Le moins cher des trois est offert, dans le panier.{" "}
+                <OfferCountdown prefix="Plus que" />
+              </p>
+            </div>
+          </WhileOffer>
 
           <AddToCart variants={product.variants} />
 

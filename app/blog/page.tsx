@@ -24,7 +24,7 @@ export default async function BlogPage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="max-w-2xl">
-        <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#C76B86]">Le journal</p>
+        <p className="mb-3 text-xs text-[#C76B86]">Le journal</p>
         <h1 className="font-serif text-3xl font-medium text-[#3A2230] sm:text-4xl">
           Mieux choisir, mieux porter son parfum
         </h1>
@@ -56,7 +56,7 @@ export default async function BlogPage() {
             />
           ) : null}
           <div className="flex flex-col justify-center gap-3 p-6 sm:p-10">
-            <p className="text-xs uppercase tracking-[0.25em] text-[#C76B86]">À la une · {formatDate(first.publishedAt)}</p>
+            <p className="text-xs text-[#C76B86]">À la une · {formatDate(first.publishedAt)}</p>
             <h2 className="font-serif text-2xl font-medium text-[#3A2230] sm:text-3xl">{displayTitle(first.title)}</h2>
             <p className="text-sm leading-relaxed text-[#3A2230]/75">{plainExcerpt(first, 220)}</p>
             <span className="mt-2 text-sm font-semibold text-[#C76B86]">Lire l&apos;article</span>
@@ -81,7 +81,7 @@ export default async function BlogPage() {
                 />
               ) : null}
               <div className="flex flex-1 flex-col gap-2 p-5">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#3A2230]/50">{formatDate(article.publishedAt)}</p>
+                <p className="text-[11px] text-[#3A2230]/50">{formatDate(article.publishedAt)}</p>
                 <h2 className="font-serif text-lg font-medium leading-snug text-[#3A2230]">{displayTitle(article.title)}</h2>
                 <p className="text-sm leading-relaxed text-[#3A2230]/70">{plainExcerpt(article, 120)}</p>
                 <span className="mt-auto pt-2 text-sm font-semibold text-[#C76B86]">Lire l&apos;article</span>
