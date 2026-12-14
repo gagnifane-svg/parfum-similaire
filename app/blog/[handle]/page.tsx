@@ -3,10 +3,8 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { SITE_URL } from "@/lib/site"
 import { getAllProducts } from "@/lib/products"
-import { parseTitle } from "@/lib/ambiance"
+import { codeOf } from "@/lib/identity"
 import { displayTitle, imageSrc, formatDate, getAllArticles, getArticle, plainExcerpt, prepareArticleHtml } from "@/lib/blog"
-
-const HOUSE_NAMES = /\b(dior|chanel|guerlain|herm[eè]s|ysl|saint laurent|lanc[oô]me|givenchy|armani|creed|tom ford|lattafa|mfk|kurkdjian|versace|prada|gucci|boss|paco rabanne|rabanne|cavalli|mugler|kenzo|azzaro|cartier|bulgari|bvlgari|burberry|valentino|diesel|narciso|lempicka|rochas|issey)\b/i
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -52,8 +50,8 @@ export default async function ArticlePage({ params }: Props) {
           const items = [] as { handle: string; code: string; name: string }[]
           return getAllProducts().then((products) => {
             for (const p of products) {
-              const { code, name } = parseTitle(p.title)
-              if (code && name && p.availableForSale && !HOUSE_NAMES.test(name)) items.push({ handle: p.handle, code, name })
+              const code = codeOf(p.title)
+              if (code && p.availableForSale) items.push({ handle: p.handle, code, name: p.title.replace(/^.*?·\s*Parfum\s*/i, "") })
             }
             items.sort((a, b) => a.code.localeCompare(b.code, "fr", { numeric: true }))
             return [
@@ -106,7 +104,7 @@ export default async function ArticlePage({ params }: Props) {
             {group.items.map((item) => (
               <li key={item.handle}>
                 <Link href={`/produit/${item.handle}`} className="text-[#3A2230]/80 underline-offset-2 hover:text-[#C76B86] hover:underline">
-                  Dupe de {item.name} <span className="text-[#3A2230]/50">· réf. {item.code}</span>
+                  Dupe {item.code} <span className="text-[#3A2230]/50">· {item.name}</span>
                 </Link>
               </li>
             ))}

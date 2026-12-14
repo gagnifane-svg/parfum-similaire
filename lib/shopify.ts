@@ -1,6 +1,7 @@
 import "server-only"
 import { flaconOverride } from "@/lib/flacons"
 import { descriptionOverride } from "@/lib/descriptions"
+import { codeOf, publicSlug, publicTitle } from "@/lib/identity"
 import { createStorefrontApiClient } from "@shopify/storefront-api-client"
 
 /**
@@ -189,10 +190,39 @@ const PRODUCT_BY_HANDLE_QUERY = `#graphql
   }
 `
 
+/** Adresse d'origine des photos, par code. Reste sur le serveur. */
+const RAW_IMAGE_URLS = new Map<string, string>()
+
+export async function getRawImageUrl(code: string): Promise<string | null> {
+  if (!RAW_IMAGE_URLS.has(code)) await getProducts()
+  return RAW_IMAGE_URLS.get(code) ?? null
+}
+
 function mapProduct(raw: ProductNode): Product {
-  const text = descriptionOverride(raw.handle)
-  const node: ProductNode = text ? { ...raw, description: text.text, descriptionHtml: text.html } : raw
-  const override = flaconOverride(node.handle)
+  // Identité publique : code, famille et genre. Aucun nom de parfum tiers n'est
+  // repris du titre ni de l'adresse Shopify.
+  const code = codeOf(raw.title)
+  const text = code ? descriptionOverride(code) : null
+  const title = code ? publicTitle(code) : raw.title
+  const node: ProductNode = {
+    ...raw,
+    title,
+    handle: code ? publicSlug(code) : raw.handle,
+    description: text ? text.text : raw.description,
+    descriptionHtml: text ? text.html : raw.descriptionHtml,
+    // Les fichiers image de Shopify portent parfois le nom du parfum d'origine :
+    // le site les sert sous une adresse neutre (/flacon/F21), voir app/flacon.
+    featuredImage: raw.featuredImage
+      ? { ...raw.featuredImage, url: code ? `/flacon/${code}` : raw.featuredImage.url, altText: title }
+      : raw.featuredImage,
+    images: {
+      edges: raw.featuredImage
+        ? [{ node: { ...raw.featuredImage, url: code ? `/flacon/${code}` : raw.featuredImage.url, altText: title } }]
+        : [],
+    },
+  }
+  if (code && raw.featuredImage) RAW_IMAGE_URLS.set(code, raw.featuredImage.url)
+  const override = flaconOverride(code)
   if (override) {
     const image: ProductImage = { url: override, altText: node.featuredImage?.altText ?? node.title, width: 1080, height: 1080 }
     return {
@@ -269,15 +299,10 @@ async function fetchProductsPage(
 
 /** Récupère un produit par son handle (slug). `null` si introuvable. */
 export async function getProductByHandle(handle: string): Promise<Product | null> {
-  const { data, errors } = await client.request<ProductByHandleQueryResult>(
-    PRODUCT_BY_HANDLE_QUERY,
-    { variables: { handle } }
-  )
-  if (errors) {
-    console.error("[Shopify] getProductByHandle:", errors)
-    return null
-  }
-  return data?.product ? mapProduct(data.product) : null
+  // Les adresses publiques sont calculées par le site : la fiche se retrouve
+  // dans le catalogue, pas par l'adresse enregistrée dans Shopify.
+  const products = await getProducts()
+  return products.find((p) => p.handle === handle) ?? null
 }
 
 // ─── Panier (Storefront Cart API — checkoutCreate déprécié non utilisé) ──────

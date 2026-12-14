@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { redirect } from "next/navigation"
+import { permanentRedirect, redirect } from "next/navigation"
+import { LEGACY_HANDLES } from "@/lib/legacy"
+import { publicSlug } from "@/lib/identity"
 import { getAllProducts, getProduct, formatPrice } from "@/lib/products"
 import { getRecommendations } from "@/lib/recommendations"
 import { AddToCart } from "@/components/add-to-cart"
@@ -47,7 +49,12 @@ export default async function ProduitPage({ params }: PageProps) {
   const product = await getProduct(handle)
   // Fiche retirée du catalogue (ancien lien Google, favori) : on renvoie vers la
   // collection plutôt que d'afficher une page d'erreur.
-  if (!product) redirect("/produits")
+  if (!product) {
+    // Ancienne adresse (elle contenait le nom du parfum) : renvoi définitif vers la nouvelle.
+    const legacyCode = LEGACY_HANDLES[handle]
+    if (legacyCode) permanentRedirect(`/produit/${publicSlug(legacyCode)}`)
+    redirect("/produits")
+  }
 
   const price = product.priceRange.minVariantPrice
   const img = product.featuredImage

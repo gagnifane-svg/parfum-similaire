@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { flaconOverride } from "@/lib/flacons"
+import { codeOf, displayTitleFor } from "@/lib/identity"
 import Link from "next/link"
 import { X, Minus, Plus, Trash2, ShoppingBag, Loader2 } from "lucide-react"
 import { useCart } from "@/contexts/cart-context"
@@ -84,9 +85,12 @@ export function CartDrawer() {
                   const lineTotal = (
                     Number.parseFloat(merchandise.price.amount) * line.quantity
                   ).toFixed(2)
-                  const localImg = flaconOverride(merchandise.product.handle)
+                  const lineTitle = displayTitleFor(merchandise.product.title)
+                  const lineCode = codeOf(merchandise.product.title)
+                  // Adresse neutre : jamais le fichier d'origine de Shopify.
+                  const localImg = flaconOverride(lineCode) ?? (lineCode ? `/flacon/${lineCode}` : null)
                   const img = localImg
-                    ? { url: localImg, altText: merchandise.product.title }
+                    ? { url: localImg, altText: lineTitle }
                     : merchandise.product.featuredImage
 
                   return (
@@ -95,7 +99,7 @@ export function CartDrawer() {
                         {img && (
                           <Image
                             src={img.url}
-                            alt={img.altText ?? merchandise.product.title}
+                            alt={lineTitle}
                             fill
                             className="object-contain p-1"
                             sizes="64px"
@@ -109,7 +113,7 @@ export function CartDrawer() {
                           onClick={() => setOpen(false)}
                           className="text-sm font-semibold leading-tight text-[#3A2230] hover:underline"
                         >
-                          {merchandise.product.title}
+                          {lineTitle}
                         </Link>
                         {merchandise.title !== "Default Title" && (
                           <p className="text-xs text-[#3A2230]/60">{merchandise.title}</p>

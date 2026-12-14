@@ -34,7 +34,7 @@ export default async function ProduitsPage() {
             return (
               <li key={p.handle}>
                 <Link href={`/produit/${p.handle}`} className="text-[#3A2230]/75 hover:text-[#C76B86] hover:underline">
-                  {code && name ? `${code} · similaire à ${name}` : p.title}
+                  {p.title}
                 </Link>
               </li>
             )
