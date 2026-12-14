@@ -310,6 +310,8 @@ export async function getProductByHandle(handle: string): Promise<Product | null
 export type CartLine = {
   id: string
   quantity: number
+  /** Montant de la ligne après remise automatique (offre en cours). */
+  cost?: { totalAmount: Money }
   merchandise: {
     id: string
     title: string
@@ -365,6 +367,7 @@ const CART_FIELDS = `
       node {
         id
         quantity
+        cost { totalAmount { amount currencyCode } }
         merchandise {
           ... on ProductVariant {
             id
