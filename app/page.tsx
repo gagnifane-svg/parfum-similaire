@@ -9,6 +9,7 @@ import { HowItWorks } from "@/components/how-it-works"
 import { ConceptSection } from "@/components/concept-section"
 import { CreatorVideosSection } from "@/components/creator-videos-section"
 import { CREATOR_VIDEOS } from "@/lib/creator-videos"
+import { displayTitle, getAllArticles, imageSrc } from "@/lib/blog"
 import { ReassuranceBar } from "@/components/reassurance-bar"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
@@ -35,6 +36,14 @@ export default async function HomePage() {
     .map(toShowcaseItem)
     .filter((item) => item.available && item.code && item.image && !hasHouseName(item.name))
     .slice(0, 6)
+
+  // Journal : l'article de Noël et les deux guides d'abord, puis les plus récents.
+  const allArticles = await getAllArticles().catch(() => [])
+  const journalFirst = ["idee-cadeau-parfum-noel", "quel-parfum-offrir", "dupe-parfum"]
+  const journal = [
+    ...journalFirst.map((h) => allArticles.find((a) => a.handle === h)).filter((a) => a !== undefined),
+    ...allArticles.filter((a) => !journalFirst.includes(a.handle)),
+  ].slice(0, 3)
 
   return (
     <div className="-mt-4 flex flex-col gap-14 sm:mt-0">
@@ -114,6 +123,30 @@ export default async function HomePage() {
         </div>
         <ProductGrid products={featured} />
       </section>
+
+      {journal.length > 0 ? (
+        <section>
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="font-serif text-2xl font-medium text-[#3A2230]">Le journal</h2>
+            <Link href="/blog" className="text-sm text-[#C76B86] hover:underline">
+              Tous les articles →
+            </Link>
+          </div>
+          <ul className="grid gap-6 sm:grid-cols-3">
+            {journal.map((a) => (
+              <li key={a.handle}>
+                <Link href={`/blog/${a.handle}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#3A2230]/10 bg-white/70 transition hover:shadow-lg">
+                  {a.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={imageSrc(a.image.url, 600)} alt={a.image.altText ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                  ) : null}
+                  <span className="p-5 font-serif text-lg font-medium leading-snug text-[#3A2230]">{displayTitle(a.title)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   )
 }

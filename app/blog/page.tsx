@@ -3,15 +3,23 @@ import Link from "next/link"
 import { displayTitle, imageSrc, formatDate, getAllArticles, plainExcerpt } from "@/lib/blog"
 
 export const metadata: Metadata = {
-  title: "Le journal",
+  title: "Le journal : dupes de parfum, idées cadeaux et conseils",
   description:
-    "Conseils, matières premières et savoir-faire : le journal de Parfum Similaire pour mieux choisir, porter et faire durer votre parfum.",
+    "Dupe parfum, parfum équivalent, idées cadeaux, tenue : le journal de Parfum Similaire pour trouver le dupe de votre parfum préféré et bien le choisir.",
   alternates: { canonical: "/blog" },
 }
 
+const FEATURED_HANDLE = "idee-cadeau-parfum-noel"
+// Guides mis en tête de liste, juste après l'article à la une.
+const GUIDE_HANDLES = ["quel-parfum-offrir", "dupe-parfum"]
+
 export default async function BlogPage() {
   const articles = await getAllArticles()
-  const [first, ...rest] = articles
+  // À la une : l'article de Noël tant que la saison dure, sinon le plus récent.
+  const pinned = articles.find((a) => a.handle === FEATURED_HANDLE) ?? articles[0]
+  const first = pinned
+  const guides = GUIDE_HANDLES.map((h) => articles.find((a) => a.handle === h)).filter((a) => a !== undefined)
+  const rest = [...guides, ...articles.filter((a) => a !== pinned && !guides.includes(a))].filter((a) => a !== pinned)
 
   return (
     <div className="flex flex-col gap-10">
@@ -21,9 +29,17 @@ export default async function BlogPage() {
           Mieux choisir, mieux porter son parfum
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-[#3A2230]/80 sm:text-base">
-          Familles olfactives, matières premières, tenue, idées de cadeaux : nos conseils pour trouver la
-          signature qui vous ressemble.
+          Dupes de parfum, parfums équivalents, familles olfactives, tenue, idées de cadeaux : nos conseils pour
+          trouver la signature qui vous ressemble, à petit prix.
         </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href="/produits" className="rounded-full bg-[#3A2230] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3A2230]/90">
+            Voir la collection
+          </Link>
+          <Link href="/quiz" className="rounded-full border border-[#3A2230] px-5 py-2.5 text-sm font-semibold text-[#3A2230] transition hover:bg-white/60">
+            Trouver mon parfum
+          </Link>
+        </div>
       </header>
 
       {first ? (
