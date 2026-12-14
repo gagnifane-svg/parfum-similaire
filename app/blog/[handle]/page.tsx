@@ -4,7 +4,13 @@ import { redirect } from "next/navigation"
 import { SITE_URL } from "@/lib/site"
 import { getAllProducts } from "@/lib/products"
 import { codeOf } from "@/lib/identity"
+import { SEARCH_ALIASES } from "@/lib/legacy"
 import { displayTitle, imageSrc, formatDate, getAllArticles, getArticle, plainExcerpt, prepareArticleHtml } from "@/lib/blog"
+
+const HOUSE_NAMES = /\b(dior|chanel|guerlain|herm[eè]s|ysl|saint laurent|lanc[oô]me|givenchy|armani|creed|tom ford|lattafa|mfk|kurkdjian|versace|prada|gucci|boss|paco rabanne|rabanne|cavalli|mugler|kenzo|azzaro|cartier|bulgari|bvlgari|burberry|valentino|diesel|narciso|lempicka|rochas|issey)\b/i
+
+// Références dont le nom d'origine a fait l'objet d'une plainte de marque (Shopify, 2025).
+const NOTICED = new Set(["F01", "F03", "F04", "F16", "F17", "F21", "F29", "F36", "F37", "F38", "H02", "H03", "H07", "H21", "H22", "H41", "H42", "M14"])
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -51,7 +57,13 @@ export default async function ArticlePage({ params }: Props) {
           return getAllProducts().then((products) => {
             for (const p of products) {
               const code = codeOf(p.title)
-              if (code && p.availableForSale) items.push({ handle: p.handle, code, name: p.title.replace(/^.*?·\s*Parfum\s*/i, "") })
+              // Le journal est le seul endroit du site où le nom du parfum d'origine
+              // apparaît (décision du 14/12/2026). Jamais de nom de maison, et aucun des
+              // parfums ayant fait l'objet d'une plainte de marque auprès de Shopify.
+              const alias = code ? SEARCH_ALIASES[code] : undefined
+              if (code && alias && p.availableForSale && !HOUSE_NAMES.test(alias) && !NOTICED.has(code)) {
+                items.push({ handle: p.handle, code, name: alias })
+              }
             }
             items.sort((a, b) => a.code.localeCompare(b.code, "fr", { numeric: true }))
             return [
@@ -104,7 +116,7 @@ export default async function ArticlePage({ params }: Props) {
             {group.items.map((item) => (
               <li key={item.handle}>
                 <Link href={`/produit/${item.handle}`} className="text-[#3A2230]/80 underline-offset-2 hover:text-[#C76B86] hover:underline">
-                  Dupe {item.code} <span className="text-[#3A2230]/50">· {item.name}</span>
+                  Dupe de {item.name} <span className="text-[#3A2230]/50">· réf. {item.code}</span>
                 </Link>
               </li>
             ))}
