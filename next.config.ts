@@ -4,6 +4,10 @@ const SHOP_URL = "https://boutique.parfum-similaire.com"
 
 const nextConfig: NextConfig = {
   images: {
+    // 15/12/2026 : le quota d'optimisation d'images Vercel était épuisé (erreur
+    // 402, photos absentes sur tout le site). Les visuels sont déjà légers
+    // (~60 Ko), on les sert donc tels quels, sans passer par ce service.
+    unoptimized: true,
     // Shopify sert les visuels produits depuis son CDN.
     remotePatterns: [{ protocol: "https", hostname: "cdn.shopify.com" }],
   },
