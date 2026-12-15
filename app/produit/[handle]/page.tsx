@@ -14,6 +14,9 @@ import { CreatorVideosSection } from "@/components/creator-videos-section"
 import { CREATOR_VIDEOS } from "@/lib/creator-videos"
 import { AMBIANCES, getAmbiance } from "@/lib/ambiance"
 import { Decor } from "@/components/decor"
+import { TrackViewItem } from "@/components/track-view-item"
+import { breadcrumbLd, jsonLd, productLd } from "@/lib/structured-data"
+import { codeOf } from "@/lib/identity"
 
 export const revalidate = 600
 
@@ -68,6 +71,23 @@ export default async function ProduitPage({ params }: PageProps) {
 
   return (
     <article className="flex flex-col gap-8">
+      {/* Données structurées : prix, stock et fil d'Ariane lisibles par Google. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productLd(product)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            breadcrumbLd([
+              { name: "Accueil", path: "/" },
+              { name: "Collection", path: "/produits" },
+              { name: product.title, path: `/produit/${product.handle}` },
+            ])
+          ),
+        }}
+      />
+      <TrackViewItem
+        item={{ id: codeOf(product.title) ?? product.id, name: product.title, price: Number(price.amount) }}
+      />
       <Link href="/produits" className="text-sm text-[#C76B86] hover:underline">
         ← Retour à la collection
       </Link>
@@ -103,7 +123,7 @@ export default async function ProduitPage({ params }: PageProps) {
             <div className="rounded-2xl bg-[#B3204B] px-4 py-3 text-white">
               <p className="text-base font-bold">2 parfums achetés = le 3ᵉ offert</p>
               <p className="text-sm">
-                Le moins cher des trois est offert, dans le panier.{" "}
+                Le flacon le moins cher des trois vous est offert, directement dans le panier.{" "}
                 <OfferCountdown prefix="Plus que" />
               </p>
             </div>

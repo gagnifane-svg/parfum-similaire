@@ -1,0 +1,28 @@
+# Parfum Similaire
+
+> Parfum Similaire vend en ligne des eaux de parfum composées et fabriquées en France, pour femme, homme et mixtes, en flacons de 30 ml, 50 ml et 100 ml, à partir de 11 € le flacon de 30 ml. Livraison en France en 1 à 3 jours ouvrés, offerte dès 39 €, retours sous 14 jours.
+
+Chaque parfum est désigné par un code (F pour femme, H pour homme, M pour mixte) et par sa famille olfactive. Les fiches produit détaillent les notes de tête, de cœur et de fond, la famille et le moment idéal pour le porter.
+
+## Collection
+
+- [Toute la collection](https://www.parfum-similaire.com/produits)
+- [Parfums femme](https://www.parfum-similaire.com/parfums/femme)
+- [Parfums homme](https://www.parfum-similaire.com/parfums/homme)
+- [Parfums mixtes](https://www.parfum-similaire.com/parfums/mixte)
+- [Parfums floraux](https://www.parfum-similaire.com/parfums/florale)
+- [Parfums gourmands et vanillés](https://www.parfum-similaire.com/parfums/gourmande)
+- [Parfums boisés et cuirés](https://www.parfum-similaire.com/parfums/boisee)
+- [Parfums ambrés et orientaux](https://www.parfum-similaire.com/parfums/ambree)
+- [Parfums frais et aromatiques](https://www.parfum-similaire.com/parfums/fraiche)
+
+## Aide
+
+- [Quiz : trouver son parfum en trois questions](https://www.parfum-similaire.com/quiz)
+- [Questions fréquentes](https://www.parfum-similaire.com/faq)
+- [Livraison](https://www.parfum-similaire.com/livraison)
+- [Retours](https://www.parfum-similaire.com/retours)
+
+## Journal
+
+- [Le journal : conseils et idées cadeaux](https://www.parfum-similaire.com/blog)

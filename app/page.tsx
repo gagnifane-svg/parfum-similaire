@@ -26,12 +26,13 @@ function hasHouseName(name: string | null): boolean {
 // Revalidation ISR : le catalogue Shopify est rafraîchi au plus toutes les 10 min.
 export const revalidate = 600
 
+// Chaque famille ouvre sa page dédiée (/parfums/…), indexée par Google.
 const FAMILLES = [
-  { q: "floral", label: "Floral", notes: "Rose, jasmin, fleur d'oranger", image: "/familles/florale.jpg" },
-  { q: "gourmand", label: "Gourmand", notes: "Vanille, caramel, fève tonka", image: "/familles/gourmande.jpg" },
-  { q: "boise", label: "Boisé", notes: "Cèdre, santal, vétiver", image: "/familles/boisee.jpg" },
-  { q: "ambre", label: "Ambré", notes: "Ambre, épices, encens", image: "/familles/ambree.jpg" },
-  { q: "frais", label: "Frais", notes: "Bergamote, citron, menthe", image: "/familles/fraiche.jpg" },
+  { q: "floral", slug: "florale", label: "Floral", notes: "Rose, jasmin, fleur d'oranger", image: "/familles/florale.jpg" },
+  { q: "gourmand", slug: "gourmande", label: "Gourmand", notes: "Vanille, caramel, fève tonka", image: "/familles/gourmande.jpg" },
+  { q: "boise", slug: "boisee", label: "Boisé", notes: "Cèdre, santal, vétiver", image: "/familles/boisee.jpg" },
+  { q: "ambre", slug: "ambree", label: "Ambré", notes: "Ambre, épices, encens", image: "/familles/ambree.jpg" },
+  { q: "frais", slug: "fraiche", label: "Frais", notes: "Bergamote, citron, menthe", image: "/familles/fraiche.jpg" },
 ]
 
 export default async function HomePage() {
@@ -49,10 +50,11 @@ export default async function HomePage() {
 
   // Journal : l'article de Noël et les deux guides d'abord, puis les plus récents.
   const allArticles = await getAllArticles().catch(() => [])
-  const journalFirst = ["idee-cadeau-parfum-noel", "quel-parfum-offrir", "dupe-parfum"]
+  // Le guide « dupe » reste dans le journal mais n'est pas mis en avant sur l'accueil.
+  const journalFirst = ["idee-cadeau-parfum-noel", "quel-parfum-offrir"]
   const journal = [
     ...journalFirst.map((h) => allArticles.find((a) => a.handle === h)).filter((a) => a !== undefined),
-    ...allArticles.filter((a) => !journalFirst.includes(a.handle)),
+    ...allArticles.filter((a) => !journalFirst.includes(a.handle) && !/dupe|equivalen/i.test(a.handle)),
   ].slice(0, 3)
 
   const offer = isOfferActive()
@@ -65,14 +67,17 @@ export default async function HomePage() {
         {offer ? (
           <div className="flex flex-col items-start gap-3 px-1 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
             <div>
-              <h1 className="text-[1.9rem] font-extrabold leading-[1.1] text-[#3A2230] sm:text-6xl">
+              {/* L'offre garde la grande taille, mais le titre principal (H1) porte
+                  les mots que les gens cherchent dans Google. */}
+              <p className="text-[1.9rem] font-extrabold leading-[1.1] text-[#3A2230] sm:text-6xl">
                 2 parfums achetés,
                 <br />
                 le 3ᵉ offert
-              </h1>
-              <p className="mt-2 text-base text-[#3A2230]/85 sm:text-xl">
-                Eaux de parfum fabriquées en France, dès 11 €. Offre valable jusqu&apos;au 24 décembre.
               </p>
+              <h1 className="mt-2 text-base font-normal text-[#3A2230]/85 sm:text-xl">
+                Eaux de parfum similaires fabriquées en France, dès 11 €.{" "}
+                <span>Offre valable jusqu&apos;au 24 décembre.</span>
+              </h1>
               <OfferCountdown className="mt-2 block text-base font-semibold text-[#B3204B] sm:text-lg" />
             </div>
             <Link
@@ -85,7 +90,7 @@ export default async function HomePage() {
         ) : (
           <div className="px-1">
             <h1 className="text-[1.9rem] font-extrabold leading-[1.1] text-[#3A2230] sm:text-6xl">
-              Votre parfum préféré, fabriqué en France, dès 11 €
+              Parfums similaires fabriqués en France, dès 11 €
             </h1>
           </div>
         )}
@@ -99,9 +104,9 @@ export default async function HomePage() {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
           {FAMILLES.map((f) => (
             <li key={f.q} className={f.q === "frais" ? "col-span-2 sm:col-span-1" : undefined}>
-              <Link href={`/produits?famille=${f.q}#parfums`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl">
+              <Link href={`/parfums/${f.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={f.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <img src={f.image} alt={`Parfums famille ${f.label.toLowerCase()} : ${f.notes.toLowerCase()}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#3A2230]/70 via-transparent to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-4 text-white">
                   <span className="font-serif text-xl font-medium">{f.label}</span>
