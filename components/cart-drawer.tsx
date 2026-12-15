@@ -11,6 +11,8 @@ import { ReassuranceBar } from "@/components/reassurance-bar"
 import { FreeShippingBar } from "@/components/free-shipping-bar"
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from "@/lib/shipping"
 import { OFFER_LABEL, isOfferActive } from "@/lib/offer"
+import { OfferProgress } from "@/components/offer-progress"
+import { useRouter } from "next/navigation"
 
 export function CartDrawer() {
   const { cart, loading, open, setOpen, totalQuantity, updateLine, removeLine, checkout } = useCart()
@@ -29,14 +31,11 @@ export function CartDrawer() {
   )
   const offerSaving = Math.max(0, Math.round((fullPrice - subtotalNum) * 100) / 100)
   const offerActive = isOfferActive()
-  const offerHint =
-    offerActive && totalQuantity > 0
-      ? totalQuantity % 3 === 2
-        ? "Ajoutez un troisième parfum : il vous est offert."
-        : totalQuantity % 3 === 1
-          ? "Encore un parfum, et le troisième vous est offert."
-          : null
-      : null
+  const router = useRouter()
+  const goToCollection = () => {
+    setOpen(false)
+    router.push("/produits#parfums")
+  }
 
   return (
     <>
@@ -56,7 +55,7 @@ export function CartDrawer() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-[#3A2230]/10 px-5 py-4">
-          <h2 className="flex items-center gap-2 text-sm font-semiboldr text-[#3A2230]">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-[#3A2230]">
             <ShoppingBag className="h-4 w-4" />
             Panier
             {totalQuantity > 0 && (
@@ -95,6 +94,7 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
+            {offerActive && <OfferProgress quantity={totalQuantity} onAdd={goToCollection} />}
             <div className="flex-1 overflow-y-auto px-5 py-4">
               <ul className="flex flex-col gap-4">
                 {lines.map((line) => {
@@ -201,12 +201,6 @@ export function CartDrawer() {
 
               <ReassuranceBar variant="compact" className="mb-4" />
 
-              {offerHint && (
-                <p className="mb-3 rounded-xl bg-[#C76B86]/10 px-3 py-2 text-center text-xs font-medium text-[#3A2230]">
-                  {offerHint}
-                </p>
-              )}
-
               {subtotal && (
                 <div className="space-y-1.5">
                   {offerSaving > 0 && (
@@ -260,7 +254,7 @@ export function CartDrawer() {
                 type="button"
                 onClick={checkout}
                 disabled={loading || lines.length === 0}
-                className="mt-4 w-full rounded-full bg-[#C76B86] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 w-full rounded-full bg-[#B3204B] px-4 py-3 text-base font-bold text-white transition hover:bg-[#961A3E] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "Chargement…" : "Commander →"}
               </button>
