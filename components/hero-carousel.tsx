@@ -179,12 +179,12 @@ export function HeroCarousel({ items }: { items: ShowcaseItem[] }) {
                 </Link>
 
                 <div className="flex flex-col items-start gap-3">
-                  <h2 className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-5xl">
+                  <p className="font-serif text-3xl font-medium leading-tight text-[#3A2230] sm:text-5xl">
                     {item.code ?? "Parfum"}
                     <span className="mt-1 block font-sans text-lg font-semibold text-[#3A2230]/85 sm:text-2xl">
                       Ambiance {info.label.toLowerCase()}
                     </span>
-                  </h2>
+                  </p>
                   <p className="max-w-sm text-sm leading-relaxed text-[#3A2230]/80 sm:text-base">{info.moment}</p>
                   <p className="text-sm text-[#3A2230]/80">
                     dès{" "}

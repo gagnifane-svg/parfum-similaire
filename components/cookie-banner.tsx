@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { CONSENT_CHANGE_EVENT, CONSENT_KEY } from "@/lib/tracking"
 
 // Bandeau cookies — composant TECHNIQUE conforme CNIL :
 // - « Refuser » est aussi simple et visible qu'« Accepter » (deux boutons à égalité).
@@ -12,7 +13,6 @@ import Link from "next/link"
 // La courte notice ci-dessous est de l'information standard CNIL (pas du texte
 // contractuel) ; la POLITIQUE cookies détaillée (/cookies) reste à valider par le juriste.
 
-const CONSENT_KEY = "ps-cookie-consent" // "accepted" | "refused"
 /** Événement déclenché par « Modifier mes préférences » (page /cookies) pour rouvrir le bandeau. */
 export const COOKIE_REOPEN_EVENT = "ps-open-cookie-consent"
 
@@ -32,14 +32,18 @@ export function CookieBanner() {
   }, [])
 
   function decide(choice: "accepted" | "refused") {
+    let previous: string | null = null
     try {
+      previous = localStorage.getItem(CONSENT_KEY)
       localStorage.setItem(CONSENT_KEY, choice)
     } catch {
       /* ignore */
     }
     setVisible(false)
-    // NOTE: au passage à "accepted", déclencher ici le chargement des scripts de
-    // mesure/marketing réellement utilisés (à définir avec le juriste).
+    // « Accepter » charge GA4 et le pixel Meta (components/marketing-tags.tsx).
+    window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT))
+    // Retrait du consentement : on recharge pour décharger les scripts déjà actifs.
+    if (choice === "refused" && previous === "accepted") window.location.reload()
   }
 
   if (!visible) return null

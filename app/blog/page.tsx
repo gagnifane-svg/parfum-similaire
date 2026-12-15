@@ -3,7 +3,7 @@ import Link from "next/link"
 import { displayTitle, imageSrc, formatDate, getAllArticles, plainExcerpt } from "@/lib/blog"
 
 export const metadata: Metadata = {
-  title: "Le journal : dupes de parfum, idées cadeaux et conseils",
+  title: "Le journal : dupes, idées cadeaux et conseils parfum",
   description:
     "Dupe parfum, parfum équivalent, idées cadeaux, tenue : le journal de Parfum Similaire pour trouver le dupe de votre parfum préféré et bien le choisir.",
   alternates: { canonical: "/blog" },
@@ -51,7 +51,7 @@ export default async function BlogPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imageSrc(first.image.url, 900)}
-              alt={first.image.altText ?? ""}
+              alt={first.image.altText || displayTitle(first.title)}
               className="aspect-[4/3] h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : null}
@@ -75,7 +75,7 @@ export default async function BlogPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={imageSrc(article.image.url, 600)}
-                  alt={article.image.altText ?? ""}
+                  alt={article.image.altText || displayTitle(article.title)}
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />

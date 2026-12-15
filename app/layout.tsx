@@ -8,10 +8,12 @@ import { CartButton } from "@/components/cart-button"
 import { OfferBanner } from "@/components/offer-banner"
 import { LogoMark } from "@/components/logo-mark"
 import { CookieBanner } from "@/components/cookie-banner"
+import { MarketingTags } from "@/components/marketing-tags"
 import { EmailCapturePopup } from "@/components/email-capture-popup"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { SITE_URL } from "@/lib/site"
+import { jsonLd, organizationLd, websiteLd } from "@/lib/structured-data"
 import { isNewsletterEnabled } from "@/lib/newsletter"
 
 // Polices chargées via next/font (auto-host, pas de FOUT, pas de <link> Google).
@@ -34,11 +36,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Parfum Similaire — La même signature, pas le même prix",
+    default: "Parfum Similaire — Eaux de parfum fabriquées en France dès 11 €",
     template: "%s · Parfum Similaire",
   },
   description:
-    "Des fragrances composées dans l'esprit des grandes familles olfactives, à concentration élevée. Fabriqué en France.",
+    "Parfums similaires pour femme, homme et mixtes : eaux de parfum fabriquées en France, en 30, 50 et 100 ml, dès 11 €. Livraison offerte dès 39 €.",
   openGraph: {
     type: "website",
     locale: "fr_FR",
@@ -51,6 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
+        {/* Identité de la marque pour Google et les IA (aucune adresse ni fabricant). */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizationLd(), websiteLd()]) }} />
         {/* Filtre SVG de réfraction (invisible) — appliqué via .glass--refract. */}
         <svg width="0" height="0" className="absolute" aria-hidden="true">
           <filter id="liquid-refraction" x="-20%" y="-20%" width="140%" height="140%">
@@ -89,6 +93,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="mb-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/produits" className="transition hover:text-[#3A2230]">
                 Collection
+              </Link>
+              <Link href="/parfums/femme" className="transition hover:text-[#3A2230]">
+                Parfums femme
+              </Link>
+              <Link href="/parfums/homme" className="transition hover:text-[#3A2230]">
+                Parfums homme
+              </Link>
+              <Link href="/parfums/mixte" className="transition hover:text-[#3A2230]">
+                Parfums mixtes
               </Link>
               <Link href="/quiz" className="transition hover:text-[#3A2230]">
                 Trouver mon parfum
@@ -133,6 +146,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Mesure d'audience Vercel : sans cookie ni donnée personnelle. */}
         <Analytics />
         <SpeedInsights />
+        {/* GA4 + pixel Meta : chargés seulement après « Accepter » sur le bandeau. */}
+        <MarketingTags />
       </body>
     </html>
   )

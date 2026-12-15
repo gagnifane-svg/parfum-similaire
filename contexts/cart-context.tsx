@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react"
 import type { Cart } from "@/lib/shopify"
+import { trackAddToCart, trackBeginCheckout } from "@/lib/tracking"
+import { codeOf, displayTitleFor } from "@/lib/identity"
 import {
   createCartAction,
   addLineAction,
@@ -131,6 +133,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (updated) {
           setCart(updated)
           setOpen(true)
+          const line = updated.lines.find((l) => l.merchandise.id === variantId)
+          if (line) {
+            trackAddToCart({
+              // Code et titre publics : aucun nom de parfum tiers n'est envoyé.
+              id: codeOf(line.merchandise.product.title) ?? line.merchandise.id,
+              name: displayTitleFor(line.merchandise.product.title),
+              price: Number(line.merchandise.price.amount),
+              quantity,
+              variant: line.merchandise.title,
+            })
+          }
         }
       } finally {
         setLoading(false)
@@ -172,8 +185,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Redirection unique et finale vers le checkout hébergé Shopify.
   const checkout = useCallback(() => {
-    const url = cartRef.current?.checkoutUrl
-    if (url) window.location.href = url
+    const current = cartRef.current
+    const url = current?.checkoutUrl
+    if (!current || !url) return
+    trackBeginCheckout(
+      Number(current.cost.totalAmount.amount),
+      current.lines.map((l) => ({
+        id: codeOf(l.merchandise.product.title) ?? l.merchandise.id,
+        name: displayTitleFor(l.merchandise.product.title),
+        price: Number(l.merchandise.price.amount),
+        quantity: l.quantity,
+        variant: l.merchandise.title,
+      }))
+    )
+    window.location.href = url
   }, [])
 
   const totalQuantity = cart?.totalQuantity ?? 0

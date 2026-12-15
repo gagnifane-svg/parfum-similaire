@@ -7,8 +7,9 @@ import { parseTitle } from "@/lib/ambiance"
 export const revalidate = 600
 
 export const metadata: Metadata = {
-  title: "Collection",
-  description: "Toute la collection de parfums similaires — composés en France.",
+  title: "Tous nos parfums femme, homme et mixtes",
+  description:
+    "Toute la collection Parfum Similaire : eaux de parfum florales, gourmandes, boisées, ambrées et fraîches, fabriquées en France, dès 11 € le flacon de 30 ml.",
   alternates: { canonical: "/produits" },
 }
 

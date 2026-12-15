@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Product } from "@/lib/shopify"
 import { formatPriceClient } from "@/lib/format"
+import { OFFER_LABEL } from "@/lib/offer"
 
 export function ProductCard({ product }: { product: Product }) {
   const price = product.priceRange.minVariantPrice
@@ -40,7 +41,7 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         </p>
         <WhileOffer>
-          <p className="text-xs font-bold text-[#B3204B]">2 achetés = 1 offert</p>
+          <p className="text-xs font-bold text-[#B3204B]">{OFFER_LABEL}</p>
         </WhileOffer>
       </div>
     </Link>

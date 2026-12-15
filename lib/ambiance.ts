@@ -1,4 +1,4 @@
-import { codeOf } from "@/lib/identity"
+import { codeOf, FAMILY } from "@/lib/identity"
 /**
  * Ambiance d'un parfum, déduite de SES PROPRES notes (tête / cœur / fond) telles
  * qu'elles figurent dans la fiche Shopify. Rien n'est inventé : on compte les notes
@@ -116,7 +116,27 @@ function fallback(title: string): Ambiance {
   return "florale"
 }
 
+/**
+ * Famille officielle (lib/identity) → ambiance. C'est elle qui est affichée
+ * dans le titre (« H14 · Parfum ambré cuiré »), elle prime donc sur le comptage
+ * des notes pour que la carte et la fiche disent la même chose.
+ */
+function fromFamily(title: string): Ambiance | null {
+  const code = codeOf(title)
+  const family = code ? FAMILY[code] : undefined
+  if (!family) return null
+  const first = normalize(family).split(/\s+/)[0] ?? ""
+  if (first.startsWith("floral")) return "florale"
+  if (first.startsWith("gourmand") || first.startsWith("fruite")) return "gourmande"
+  if (first.startsWith("ambre")) return "ambree"
+  if (first.startsWith("frais") || first.startsWith("aromatique") || first.startsWith("hesperide")) return "fraiche"
+  if (first.startsWith("boise") || first.startsWith("cuire")) return "boisee"
+  return null
+}
+
 export function getAmbiance(title: string, description: string): Ambiance {
+  const official = fromFamily(title)
+  if (official) return official
   const match = NOTES_RE.exec(normalize(description))
   if (!match) return fallback(title)
 
