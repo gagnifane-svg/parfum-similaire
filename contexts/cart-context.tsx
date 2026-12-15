@@ -13,6 +13,7 @@ import {
 import type { Cart } from "@/lib/shopify"
 import { trackAddToCart, trackBeginCheckout } from "@/lib/tracking"
 import { codeOf, displayTitleFor } from "@/lib/identity"
+import { avecOrigine } from "@/lib/origine"
 import {
   createCartAction,
   addLineAction,
@@ -198,7 +199,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         variant: l.merchandise.title,
       }))
     )
-    window.location.href = url
+    window.location.href = avecOrigine(url)
   }, [])
 
   const totalQuantity = cart?.totalQuantity ?? 0
