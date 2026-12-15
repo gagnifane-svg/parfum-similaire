@@ -8,6 +8,7 @@ import { CartButton } from "@/components/cart-button"
 import { OfferBanner } from "@/components/offer-banner"
 import { LogoMark } from "@/components/logo-mark"
 import { CookieBanner } from "@/components/cookie-banner"
+import { OrigineVisite } from "@/components/origine-visite"
 import { MarketingTags } from "@/components/marketing-tags"
 import { EmailCapturePopup } from "@/components/email-capture-popup"
 import { Analytics } from "@vercel/analytics/next"
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
+        <OrigineVisite />
         {/* Identité de la marque pour Google et les IA (aucune adresse ni fabricant). */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizationLd(), websiteLd()]) }} />
         {/* Filtre SVG de réfraction (invisible) — appliqué via .glass--refract. */}
