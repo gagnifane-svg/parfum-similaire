@@ -74,14 +74,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <LogoMark className="mr-2 inline-block h-6 w-auto align-[-5px] sm:h-7" />
                 Parfum&nbsp;Similaire
               </Link>
-              <nav className="flex items-center gap-0 text-[13px] text-[#3A2230]/70 sm:gap-4 sm:text-sm">
+              <nav className="flex items-center gap-1 text-[13px] text-[#3A2230]/70 sm:gap-4 sm:text-sm">
                 <Link href="/produits" className="rounded-full px-1 py-1.5 min-[380px]:px-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Collection
                 </Link>
                 <Link href="/quiz" className="rounded-full px-1 py-1.5 min-[380px]:px-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Quiz
                 </Link>
-                <Link href="/blog" className="rounded-full px-1 py-1.5 min-[380px]:px-1.5 transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
+                <Link href="/blog" className="hidden rounded-full px-1 py-1.5 min-[380px]:px-1.5 sm:inline transition hover:bg-white/50 hover:text-[#3A2230] sm:px-3">
                   Journal
                 </Link>
                 <CartButton />

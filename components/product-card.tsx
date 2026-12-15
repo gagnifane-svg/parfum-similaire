@@ -8,10 +8,18 @@ import { OFFER_LABEL } from "@/lib/offer"
 
 export function ProductCard({ product }: { product: Product }) {
   const img = product.featuredImage
-  // Format ajouté par le bouton : le premier disponible (le plus petit).
-  const variant = product.variants.find((v) => v.availableForSale) ?? null
-  const price = variant?.price ?? product.priceRange.minVariantPrice
-  const format = variant && variant.title !== "Default Title" ? variant.title : null
+  const price = product.priceRange.minVariantPrice
+  const canBuy = product.variants.some((v) => v.availableForSale)
+  // Formats proposés sur la carte (30, 50, 100 ml) ; rien si format unique.
+  const quickVariants = product.variants
+    .filter((v) => v.title !== "Default Title" || product.variants.length === 1)
+    .map((v) => ({
+      id: v.id,
+      title: v.title,
+      amount: v.price.amount,
+      currencyCode: v.price.currencyCode,
+      available: v.availableForSale,
+    }))
   const href = `/produit/${product.handle}`
 
   return (
@@ -49,8 +57,8 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
       </Link>
       <div className="px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
-        {variant ? (
-          <QuickAdd variantId={variant.id} format={format} label={product.title} />
+        {canBuy && quickVariants.length > 0 ? (
+          <QuickAdd variants={quickVariants} label={product.title} />
         ) : (
           <Link
             href={href}
