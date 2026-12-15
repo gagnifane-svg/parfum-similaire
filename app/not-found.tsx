@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-export const metadata = { title: "Page introuvable", robots: { index: false } }
+export const metadata = { title: "Page introuvable" }
 
 export default function NotFound() {
   return (
