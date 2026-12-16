@@ -44,22 +44,36 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
     <>
     <div className="flex flex-col gap-3">
       {hasRealVariants && (
-        <label className="flex flex-col gap-1 text-sm text-[#3A2230]">
+        <div className="flex flex-col gap-2 text-sm text-[#3A2230]">
           <span className="font-medium">Format</span>
-          <select
-            value={variantId}
-            onChange={(e) => setVariantId(e.target.value)}
-            className="rounded-lg border border-[#3A2230]/15 bg-white px-3 py-2 text-sm"
-          >
-            {variants.map((v) => (
-              <option key={v.id} value={v.id} disabled={!v.availableForSale}>
-                {v.title}
-                {v.availableForSale ? "" : " — de retour bientôt"} ·{" "}
-                {formatPriceClient(v.price.amount, v.price.currencyCode)}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div role="radiogroup" aria-label="Format" className="grid grid-cols-3 gap-2">
+            {variants.map((v) => {
+              const active = v.id === selected.id
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={!v.availableForSale}
+                  onClick={() => setVariantId(v.id)}
+                  className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl border px-2 py-2 transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                    active
+                      ? "border-[#3A2230] bg-[#3A2230] text-white"
+                      : "border-[#3A2230]/20 bg-white text-[#3A2230] hover:border-[#3A2230]/50"
+                  }`}
+                >
+                  <span className="text-sm font-semibold">{v.title.replace(/(\d)\s*ml/i, "$1 ml")}</span>
+                  <span className={`text-xs ${active ? "text-white/80" : "text-[#3A2230]/60"}`}>
+                    {v.availableForSale
+                      ? formatPriceClient(v.price.amount, v.price.currencyCode)
+                      : "De retour bientôt"}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
       )}
 
       <div className="flex items-center gap-3">
@@ -88,14 +102,16 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
           type="button"
           disabled={loading || soldOut}
           onClick={() => void addLine(selected.id, quantity)}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#C76B86] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#B3204B] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#961A3E] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <ShoppingBag className="h-4 w-4" />
           )}
-          {soldOut ? "De retour bientôt" : "Ajouter au panier"}
+          {soldOut
+            ? "De retour bientôt"
+            : `Ajouter · ${formatPriceClient(selected.price.amount, selected.price.currencyCode)}`}
         </button>
       </div>
     </div>
@@ -119,7 +135,7 @@ export function AddToCart({ variants }: { variants: ProductVariant[] }) {
               disabled={loading || soldOut}
               onClick={() => void addLine(selected.id, quantity)}
               aria-label={soldOut ? "Produit épuisé" : "Ajouter au panier"}
-              className="ml-auto inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#C76B86] px-6 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="ml-auto inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#B3204B] px-6 text-sm font-semibold text-white transition hover:bg-[#961A3E] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
