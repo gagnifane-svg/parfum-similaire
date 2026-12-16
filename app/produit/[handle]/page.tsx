@@ -116,6 +116,9 @@ export default async function ProduitPage({ params }: PageProps) {
           <h1 className="font-serif text-3xl font-medium text-[#3A2230]">{product.title}</h1>
           <p className="-mt-3 text-sm text-[#3A2230]/75">Eau de parfum fabriquée en France</p>
           <p className="text-2xl font-semibold text-[#3A2230]">
+            {product.priceRange.maxVariantPrice.amount !== price.amount && (
+              <span className="mr-1 text-base font-normal text-[#3A2230]/60">dès</span>
+            )}
             {formatPrice(price.amount, price.currencyCode)}
           </p>
 
