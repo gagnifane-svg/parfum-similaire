@@ -4,6 +4,7 @@ import Link from "next/link"
 import { getAllProducts, getTopProducts } from "@/lib/products"
 import { toShowcaseItem } from "@/lib/showcase"
 import { HeroCarousel } from "@/components/hero-carousel"
+import { HomeSearch } from "@/components/home-search"
 import { ProductGrid } from "@/components/product-grid"
 import { HowItWorks } from "@/components/how-it-works"
 import { ConceptSection } from "@/components/concept-section"
@@ -94,6 +95,7 @@ export default async function HomePage() {
             </h1>
           </div>
         )}
+        <HomeSearch />
         <HeroCarousel items={slides} />
       </section>
 
