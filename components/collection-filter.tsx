@@ -54,7 +54,7 @@ export function CollectionFilter({ products }: { products: Product[] }) {
 
   useEffect(() => {
     const q = query.trim()
-    if (q.length < 3) {
+    if (q.length < 2) {
       setMatched([])
       return
     }
